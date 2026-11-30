@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Å bygge opp avsnitt – hel tekst</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&family=Fredoka:wght@600&family=Literata:opsz,wght@7..72,400;7..72,600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a calm, encouraging writing teacher; Norwegian instructions, English text.
+   IDEA: a page from a ruled exercise book, marked up with highlighters and red pen.
+   PICTURE: the paragraph itself on ruled paper, its sentences changing as the student chooses.
+   COLOUR and TYPE: white paper, black ink, red-pen accent, yellow marker for TS, green marker for CS; Literata + Figtree.
+   This task (gaming) uses a lavender background so it is easy to tell apart from the other tasks.
+   LAYOUT: one column: steps, the paper, the choices, feedback; stacks naturally on phones. */
+:root{color-scheme:light;
+--bg:#e7e5f2;--paper:#ffffff;--ink:#1b1b1d;
+--soft:#5d5d66;--rule:#e0e1f0;--red:#d1291f;
+--ts:#ffe76a;--cs:#b9f0c9;--ok:#18794e;
+--okbg:#e7f6ee;--badbg:#fdecea;--line:#d1cde4}
+
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1100px;margin:0 auto;padding:clamp(18px,3vw,40px) max(3vw,14px) 56px}
+.main{display:block}
+.main.full{display:block}#fullhead:empty{display:none}
+.etitle{font:600 clamp(22px,2.4vw,28px)/1.2 Literata,Georgia,serif;margin:0 0 18px}
+.right{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.reset{font:600 14px Figtree,sans-serif;min-height:44px;padding:8px 14px;border-radius:99px;border:1.5px solid var(--line);background:transparent;color:var(--soft);cursor:pointer}.reset:hover{color:var(--red);border-color:var(--red)}.reset.yes{background:var(--red);border-color:var(--red);color:#fff}
+.confirm{font-size:14px;color:var(--red);font-weight:600}
+h1{font:600 clamp(32px,5vw,50px)/1.08 Fredoka,Figtree,system-ui,sans-serif;margin:0 0 22px;text-wrap:balance;letter-spacing:.005em;text-shadow:3px 3px 0 var(--ts),0 6px 14px #0002}
+.sharp{background:linear-gradient(transparent 55%,var(--ts) 55%,var(--ts) 92%,transparent 92%);padding:0 4px}
+.sub{margin:6px 0 12px;font-size:clamp(17px,1.8vw,20px);font-weight:600;color:var(--soft)}
+.assign{margin:6px 0 16px;padding:10px 16px;border:2px solid var(--ink);border-radius:10px;background:var(--paper);max-width:80ch}.assign span{display:block;font:600 13px Figtree,sans-serif;color:var(--soft)}.assign p{margin:2px 0 0;font:600 17px/1.4 Figtree,system-ui,sans-serif}
+.pickl{display:flex;flex-direction:column;gap:4px;font-weight:600;font-size:15px}.pickl small{font-weight:400;font-size:13px;color:var(--soft)}
+.lead{color:var(--soft);margin:0 0 20px;max-width:80ch}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;justify-content:space-between;margin-bottom:14px}
+.steps{display:flex;gap:6px;flex-wrap:wrap}
+.step{font-size:14px;padding:6px 12px;border-radius:99px;border:1.5px solid var(--line);color:var(--soft)}
+.step.on{border-color:var(--ink);color:var(--ink);font-weight:600}
+.step.done{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+select{font:inherit;font-size:16px;padding:8px 10px;border-radius:8px;border:1.5px solid var(--line);background:var(--paper);color:var(--ink);min-height:44px;max-width:100%}
+.paper{position:relative;background:var(--paper);border-radius:6px;box-shadow:0 1px 0 var(--line),0 18px 40px -24px #0005;
+padding:30px clamp(18px,4vw,40px) 30px clamp(44px,8vw,78px);
+background-image:linear-gradient(var(--paper) 28px,transparent 28px),repeating-linear-gradient(to bottom,transparent 0 33px,var(--rule) 33px 34px)}
+.paper::before{content:"";position:absolute;top:0;bottom:0;left:clamp(30px,6vw,58px);width:2px;background:var(--red);opacity:.55}
+.ptitle{font:600 13px/1 Figtree,sans-serif;color:var(--soft);margin:0 0 12px}
+.para{font:17.5px/34px Literata,Georgia,serif;margin:0}.para+.para{margin-top:34px}.para.fixed{text-indent:0}
+.s{transition:background .4s}
+.ts{background:linear-gradient(transparent 12%,var(--ts) 12%,var(--ts) 88%,transparent 88%);padding:0 2px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.cs{background:linear-gradient(transparent 12%,var(--cs) 12%,var(--cs) 88%,transparent 88%);padding:0 2px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.bad{text-decoration:line-through wavy var(--red);text-decoration-thickness:1.5px}
+.orig{text-decoration:underline wavy var(--red);text-decoration-thickness:1.5px;text-underline-offset:5px}
+.pen{margin:0 0 14px;border-left:5px solid var(--red);background:var(--badbg);border-radius:10px;padding:14px 16px}.pen b{display:block;margin-bottom:4px;color:var(--red)}.pen p{margin:0}.pen.warn{margin-top:20px}.pen.warn p+p{margin-top:8px}.pen.warn .acts{margin-top:12px}.origq{display:block;margin:0 0 8px;font:italic 16.5px/1.45 Literata,Georgia,serif;text-decoration:underline wavy var(--red);text-decoration-thickness:1.5px;text-underline-offset:5px}
+.chg{border-bottom:2px dotted var(--red)}
+.slot{display:inline-block;border:1.5px dashed var(--soft);border-radius:4px;padding:0 8px;line-height:26px;color:var(--soft);font:italic 15px Figtree,sans-serif}
+.legend{display:flex;flex-wrap:wrap;gap:14px;margin-top:16px;font-size:13px;color:var(--soft)}
+.legend .sw{font:15px/1.6 Literata,Georgia,serif;font-style:normal;margin-right:6px}
+.legend i{display:inline-block;width:18px;height:10px;border-radius:2px;margin-right:6px;vertical-align:middle}
+.task{margin:28px 0 10px;font-size:20px;font-weight:800}
+.hint{color:var(--soft);margin:0 0 14px;font-size:15px}
+.opts{display:grid;gap:10px;margin:0;padding:0;list-style:none}
+.opt{width:100%;text-align:left;font:16px/1.45 Literata,Georgia,serif;color:var(--ink);background:var(--paper);border:1.5px solid var(--line);border-radius:10px;padding:13px 16px 13px 48px;cursor:pointer;position:relative;min-height:44px}
+.opt::before{content:attr(data-k);position:absolute;left:14px;top:12px;width:24px;height:24px;border-radius:50%;border:1.5px solid var(--soft);font:600 13px/21px Figtree,sans-serif;text-align:center;color:var(--soft)}
+.opt:hover{border-color:var(--ink)}
+.opt:focus-visible,button:focus-visible,select:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.opt[aria-pressed=true]{border-color:var(--ink);border-width:2px}
+.opt.g[aria-pressed=true]{border-color:var(--ok);background:var(--okbg)}
+.opt.b[aria-pressed=true]{border-color:var(--red);background:var(--badbg)}
+.opt.g[aria-pressed=true]::before{content:"✓";background:var(--ok);border-color:var(--ok);color:#fff}
+.opt.b[aria-pressed=true]::before{content:"✕";background:var(--red);border-color:var(--red);color:#fff}
+.opt.tried{opacity:.6}
+.fb{margin:0 0 14px;border-radius:10px;padding:14px 16px;border-left:5px solid}
+.fb.g{background:var(--okbg);border-color:var(--ok)}.fb.b{background:var(--badbg);border-color:var(--red)}
+.fb b{display:block;margin-bottom:4px}.fb.g b{color:var(--ok)}.fb.b b{color:var(--red)}
+.fb p{margin:0}
+.fixedfb{margin-top:20px}
+.changes{margin-top:14px;border:1.5px solid var(--line);border-radius:10px;background:var(--paper)}
+.changes summary{cursor:pointer;padding:12px 16px;font-weight:600;min-height:44px}
+.changes ol{margin:0;padding:0 16px 14px 36px;display:grid;gap:12px}
+.changes del{color:var(--soft);text-decoration-color:var(--red)}
+.changes ins{text-decoration:none;display:block;font-family:Literata,Georgia,serif}
+.changes small{display:block;color:var(--soft);font-size:14px;margin-top:2px}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.btn{font:600 16px Figtree,sans-serif;min-height:44px;padding:10px 18px;border-radius:99px;border:1.5px solid var(--ink);background:var(--ink);color:var(--paper);cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink)}
+.btn[disabled]{opacity:.35;cursor:not-allowed}
+.note{font-size:13px;color:var(--soft);margin-top:30px}
+.pop{animation:pop .5s ease}
+@keyframes pop{from{background-color:var(--ts)}}
+@media(prefers-reduced-motion:reduce){.pop{animation:none}.s{transition:none}}
+@media(max-width:600px){.para{font-size:16.5px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Å bygge opp avsnitt – hel tekst</h1>
+  <div class="assign"><span>Oppgavetekst</span><p lang="en">Explain why gaming can be valuable for young people.</p></div>
+  <p class="lead">Velg den beste temasetningen. Avsnittet skrives om så det passer, og så mye som mulig av den opprinnelige teksten beholdes. Etterpå velger du en konkluderende setning som fører leseren tilbake til hovedpoenget.</p>
+  <div class="bar">
+    <label class="pickl"><span>Gå gjennom avsnittene, ett om gangen:</span><select id="pick" aria-describedby="pickhelp"></select><small id="pickhelp">Innledning og avslutning er ferdig skrevet. Avsnitt 1–3 utgjør hoveddelen, som du skal jobbe med.</small></label>
+    <div class="right"><div class="steps" id="steps"></div><div class="right" id="resetbox"></div></div>
+  </div>
+  <div class="main" id="main">
+  <div id="fullhead"></div>
+  <div class="paper" id="paper"></div>
+  <div id="work"></div>
+  </div>
+</div>
+<script>
+{
+/* Hvert avsnitt har en fast id som også er lenken: bygge-avsnitt-hel-tekst-gaming.html#vennskap */
+const P=[
+{id:"vennskap",title:"Avsnitt 1: Vennskap",
+ ts0:"I think gaming is really fun.",
+ why0:"Temasetningen er en ren meningsytring. Den sier hva du synes om gaming, men ikke hvorfor gaming kan være verdifullt for unge, og det er det oppgaven spør om. At noe er gøy, er dessuten en smakssak som ikke kan forklares og underbygges slik en påstand kan. «I think» og «really fun» gjør også setningen uformell.",
+ body0:[
+  "Many popular games can be played online, and players can talk to each other while they play.",
+  "As a result, friends can spend time together even when they are not in the same place.",
+  "This is especially useful for young people who live far away from each other or who cannot meet very often.",
+  "A student who has moved to a new town is a good example.",
+  "Since the move, the student can no longer meet old friends after school.",
+  "Playing online together in the evening, the student and the old friends can still laugh, talk and share experiences.",
+  "The friendship does not have to end just because they now live in different towns."],
+ ts:[
+  {t:"Gaming can be valuable for young people because it helps them stay in touch with their friends.",ok:1,
+   fb:"Setningen svarer direkte på oppgaven og sier hvorfor gaming kan være verdifullt: Det hjelper unge å holde kontakten med vennene sine. Resten av avsnittet forklarer hvordan, og eksempelet viser det i praksis.",
+   body:[
+    {t:"The key is that many popular games can be played online, and players can talk to each other while they play.",from:0,why:"«The key is that» knytter setningen til temasetningen og viser at den forklarer påstanden."},
+    1,2,3,4,5,6]},
+  {t:"One important reason why gaming can be valuable for young people is that it lets them spend time with friends, even when they are apart.",ok:1,
+   fb:"Setningen svarer på oppgaven med én tydelig grunn: Gaming lar unge være sammen med venner, selv når de er langt fra hverandre. Legg også merke til at «One important reason» viser at dette er én av flere grunner, og at avsnittet tar for seg denne ene.",
+   body:[
+    {t:"This is possible because many popular games can be played online, and players can talk to each other while they play.",from:0,why:"«This is possible because» knytter setningen til temasetningen og forklarer hvordan det går an."},
+    {del:1,from:1,why:"Temasetningen sier allerede at venner kan være sammen selv om de ikke er på samme sted. Setningen ville bare gjentatt den."},
+    {t:"Gaming online is especially useful for young people who live far away from each other or who cannot meet very often.",from:2,why:"Setningen foran er fjernet, så «This» viser ikke lenger tydelig til noe. Ordet er byttet ut med «Gaming online»."},
+    3,4,5,6]},
+  {t:"Gaming can help young people keep in touch with friends they do not see every day.",ok:1,
+   fb:"Fungerer, men gjør avsnittet smalere: Nå handler det om venner man ikke ser så ofte, ikke om vennskap generelt. Setningen som sa det samme, er derfor fjernet.",
+   body:[
+    {t:"This is possible because many popular games can be played online, and players can talk to each other while they play.",from:0,why:"«This is possible because» knytter setningen til temasetningen og forklarer hvordan det går an."},
+    1,
+    {del:1,from:2,why:"Temasetningen sier allerede at gaming hjelper unge å holde kontakten med venner de ikke ser så ofte. Setningen ville bare gjentatt den."},
+    3,4,5,6]},
+  {t:"Some students have to move to a new town.",ok:0,
+   fb:"For smalt. Dette er eksempelet i avsnittet, ikke hovedpoenget. Setningen sier ingenting om gaming, og setningene om hvordan venner kan spille sammen på nett, ville falle utenfor."},
+  {t:"There are many different kinds of video games.",ok:0,
+   fb:"For vagt. Setningen sier noe om spill, men ikke hvorfor gaming kan være verdifullt for unge. Leseren vet ikke hva avsnittet skal vise."},
+  {t:"Playing games for too long can be bad for young people's health.",ok:0,
+   fb:"Bom på oppgaven. Setningen handler om en ulempe ved gaming, men oppgaven spør hvorfor gaming kan være verdifullt. Resten av avsnittet ville ikke passe til setningen."}],
+ cs:[
+  {t:"All in all, gaming can help young people keep their friendships strong, even when they cannot meet.",ok:1,
+   fb:"Setningen samler hele avsnittet og fører leseren tilbake til hovedpoenget om vennskap. Legg også merke til at «All in all» viser at setningen bygger på hele avsnittet, ikke bare på eksempelet rett foran."},
+  {t:"In other words, a game can be a meeting place for friends, just like a café or a football pitch.",ok:1,
+   fb:"Setningen sier hovedpoenget med nye ord og bruker et bilde som er lett å forstå: Spillet blir et sted der venner møtes. Legg også merke til at «In other words» varsler at du sier det samme på en ny måte."},
+  {t:"For this reason, gaming can be an important part of young people's social lives.",ok:1,
+   fb:"Setningen går fra eksempelet tilbake til hovedpoenget og løfter det til unges sosiale liv generelt. Legg også merke til at «For this reason» viser at dette følger av det som er sagt."},
+  {t:"Some games cost a lot of money.",ok:0,
+   fb:"Ny og uvedkommende informasjon. Prisen på spill sier ingenting om vennskap, og avsnittet slutter på en tilfeldig opplysning."},
+  {t:"As a result, young people should play games with their friends every evening.",ok:0,
+   fb:"Ulogisk og overdrevet. Avsnittet forklarer hvordan gaming kan hjelpe vennskap, men det argumenterer ikke for at unge bør spille hver kveld. Et slikt råd hører ikke hjemme i et forklarende avsnitt."},
+  {t:"In conclusion, I think gaming is really fun.",ok:0,
+   fb:"Setningen gjentar meningsytringen fra den opprinnelige temasetningen, den som ble forkastet, og sier fortsatt ikke hvorfor gaming kan være verdifullt. «In conclusion» hører dessuten hjemme i avslutningen av hele teksten, ikke i et avsnitt i hoveddelen."}]},
+{id:"engelsk",title:"Avsnitt 2: Engelsk",
+ ts0:"Now I am going to write about gaming and English.",
+ why0:"Temasetningen er en kunngjøring. Den forteller hva avsnittet handler om, men ikke hva du vil si om det. Leseren får vite emnet, gaming og engelsk, men ikke hvordan gaming kan hjelpe unge med engelsken. «Now I am going to …» handler dessuten om deg som skriver, ikke om saken. Gå heller rett på poenget.",
+ body0:[
+  "Most popular games are made in English, and players often have to read instructions, follow stories and understand what the characters say.",
+  "Many games also let players talk to people from other countries, and then English is usually the language they have in common.",
+  "Since players need to understand the language to do well in the game, they have a good reason to learn new words.",
+  "An online team game is a good example.",
+  "To win, the players on the team have to agree on a plan and warn each other about danger.",
+  "If a Norwegian player does not understand a teammate from Germany or Brazil, the whole team may lose.",
+  "Wanting to help the team, the player listens carefully and quickly picks up useful words and phrases."],
+ ts:[
+  {t:"Another reason why gaming can be valuable for young people is that it can help them improve their English.",ok:1,
+   fb:"Setningen svarer på oppgaven og sier tydelig hva avsnittet skal vise: at gaming kan gjøre unge bedre i engelsk. Resten av avsnittet forklarer hvorfor, og eksempelet viser hvordan det skjer. Legg også merke til at «Another reason» viser at dette er et nytt poeng i tillegg til vennskapet i avsnittet foran.",
+   body:[
+    {t:"To begin with, most popular games are made in English, and players often have to read instructions, follow stories and understand what the characters say.",from:0,why:"«To begin with» knytter setningen til temasetningen og viser at nå kommer den første forklaringen."},
+    1,2,3,4,5,6]},
+  {t:"Gaming can also help young people improve their English because games give them a real reason to use the language.",ok:1,
+   fb:"Setningen er en tydelig påstand som svarer på oppgaven, og den sier hvorfor: Spillene gir unge en ekte grunn til å bruke språket. Legg også merke til at «also» viser at dette er et nytt poeng i teksten.",
+   body:[0,1,
+    {t:"To do well in the game, players simply have to understand what is going on.",from:2,why:"Temasetningen sier allerede at spillene gir en grunn til å bruke språket. Setningen viser nå hva grunnen er, i stedet for å gjenta."},
+    3,4,5,6]},
+  {t:"Online team games can be especially good for young people's English because players have to talk to each other.",ok:1,
+   fb:"Fungerer, men gjør avsnittet smalere: Nå handler det om å snakke engelsk i lagspill på nett. Setningen om å lese og lytte er derfor fjernet, og to setninger er justert så de passer.",
+   body:[
+    {del:1,from:0,why:"Temasetningen handler om å snakke sammen, så setningen om å lese og lytte til engelsk faller utenfor det smalere poenget."},
+    {t:"Often the teammates come from different countries, and then English is usually the language they have in common.",from:1,why:"Temasetningen sier allerede at spillerne snakker sammen. Setningen bygger videre og forklarer hvorfor samtalen foregår på engelsk."},
+    2,
+    {t:"A typical match shows how this works.",from:3,why:"Temasetningen nevner allerede lagspill på nett, og setningen foran nevner spillere fra ulike land. Setningen viser derfor bare til en vanlig kamp."},
+    4,5,6]},
+  {t:"English is spoken in many countries around the world.",ok:0,
+   fb:"Bom på oppgaven. Setningen er en faktaopplysning om engelsk, men den sier ingenting om gaming. Leseren vet ikke hva avsnittet skal vise, og resten av avsnittet ville ikke passe til setningen."},
+  {t:"Some Norwegian gamers play with people from Brazil.",ok:0,
+   fb:"For smalt. Setningen plukker ut en detalj fra eksempelet og gjør den til hovedpoeng. Den sier ingenting om engelsk, og setningene om hvorfor spill kan gi bedre engelsk, ville falle utenfor."},
+  {t:"Gaming is good for many things.",ok:0,
+   fb:"For vagt. Setningen sier at gaming er bra, men ikke hva det er bra for. Leseren vet ikke at avsnittet skal handle om engelsk."}],
+ cs:[
+  {t:"In short, gaming can turn English from a school subject into a language young people actually use.",ok:1,
+   fb:"Setningen oppsummerer avsnittet kort og tydelig og viser hvorfor engelsken blir bedre: Språket blir noe unge bruker, ikke bare noe de lærer på skolen. Legg også merke til at «In short» varsler at nå kommer en oppsummering."},
+  {t:"Therefore, many young people may learn English through gaming almost without noticing it.",ok:1,
+   fb:"Setningen går fra eksempelet tilbake til hovedpoenget og legger til en tanke: at læringen skjer nesten av seg selv. Legg også merke til at «Therefore» viser at dette følger av det som er sagt."},
+  {t:"All of this shows that gaming can be a useful way to practise English.",ok:1,
+   fb:"Setningen samler avsnittet og svarer på oppgaven en gang til. Legg også merke til at «All of this» viser tilbake til hele avsnittet, ikke bare til eksempelet rett foran."},
+  {t:"Brazil is the largest country in South America.",ok:0,
+   fb:"Ny og uvedkommende informasjon. Brasil er bare nevnt i eksempelet, og størrelsen på landet sier ingenting om gaming og engelsk."},
+  {t:"As a result, young people no longer need English lessons at school.",ok:0,
+   fb:"Ulogisk og overdrevet. Avsnittet viser at gaming kan hjelpe på engelsken, ikke at det kan erstatte undervisningen på skolen."},
+  {t:"In conclusion, now I have written about gaming and English.",ok:0,
+   fb:"Setningen gjentar kunngjøringen fra den opprinnelige temasetningen, den som ble forkastet, og sier fortsatt ikke hva gaming kan gjøre for engelsken. «In conclusion» hører dessuten hjemme i avslutningen av hele teksten, ikke i et avsnitt i hoveddelen."}]},
+{id:"ikke-gi-opp",title:"Avsnitt 3: Å ikke gi opp",
+ ts0:"Gaming teaches young people everything they need to know about life.",
+ why0:"Temasetningen er en overdrevet påstand. Ingen spill kan lære unge alt de trenger å vite om livet, og en påstand som er så sterk, er lett å avvise. Da blir teksten mindre troverdig. Setningen sier heller ikke hva gaming kan lære unge, så leseren vet ikke hva avsnittet skal vise.",
+ body0:[
+  "In most games, players fail many times before they finally succeed.",
+  "Each time they lose, they can try again and use what they learned from the last attempt.",
+  "Over time, they find out that failing is a normal part of getting better.",
+  "A difficult level in a game is a good example.",
+  "A player may have to try the same level ten or twenty times before getting through it.",
+  "Instead of quitting, the player tests new ideas and slowly gets closer to the goal.",
+  "Reaching the end of the level at last, the player feels proud of not giving up."],
+ ts:[
+  {t:"Gaming can also be valuable because it teaches young people not to give up when something is difficult.",ok:1,
+   fb:"Setningen svarer på oppgaven og sier tydelig hva gaming kan lære unge: å ikke gi opp når noe er vanskelig. Resten av avsnittet forklarer hvorfor, og eksempelet med det vanskelige brettet viser det i praksis. Legg også merke til at «also» viser at dette er et nytt poeng i teksten.",
+   body:[
+    {t:"After all, in most games, players fail many times before they finally succeed.",from:0,why:"«After all» knytter setningen til temasetningen og viser at den begrunner påstanden."},
+    1,2,3,4,5,6]},
+  {t:"A third reason why gaming can be valuable for young people is that it teaches them how to deal with failure.",ok:1,
+   fb:"Setningen svarer på oppgaven med én tydelig grunn: Gaming lærer unge å takle det å mislykkes. Legg også merke til at «A third reason» viser at dette er det tredje poenget i teksten.",
+   body:[
+    {t:"Games offer many chances to learn this, since players rarely get things right the first time.",from:0,why:"«Games offer many chances to learn this» knytter setningen til temasetningen, uten å gjenta ordet «failure»."},
+    1,2,3,4,5,6]},
+  {t:"Gaming can teach young people that failing is a normal part of getting better.",ok:1,
+   fb:"Setningen er en tydelig påstand som svarer på oppgaven: Gaming kan lære unge at det er normalt å mislykkes på veien mot å bli bedre. Setningen i avsnittet som sa det samme, er derfor fjernet.",
+   body:[0,1,
+    {del:1,from:2,why:"Temasetningen sier allerede at det er normalt å mislykkes. Setningen ville bare gjentatt den."},
+    3,4,5,6]},
+  {t:"Some levels in games are very hard.",ok:0,
+   fb:"For smalt. Dette er eksempelet i avsnittet, ikke hovedpoenget. Setningen sier ingenting om hva unge kan lære, og setningene om å prøve igjen ville falle utenfor."},
+  {t:"Many young people play games for several hours a day.",ok:0,
+   fb:"En faktaopplysning som bommer på oppgaven. Den sier hvor mye unge spiller, men ikke hvorfor gaming kan være verdifullt. Resten av avsnittet ville ikke passe til setningen."},
+  {t:"Gaming has both good and bad sides.",ok:0,
+   fb:"For vagt. Setningen kunne stått i nesten hvilken som helst tekst om gaming. Den sier ikke hva avsnittet skal vise, og oppgaven ber deg forklare hvorfor gaming kan være verdifullt, ikke veie for og mot."}],
+ cs:[
+  {t:"All in all, gaming gives young people a lot of practice in trying again when things go wrong.",ok:1,
+   fb:"Setningen samler hele avsnittet og fører leseren tilbake til hovedpoenget. Legg også merke til at «All in all» viser at setningen bygger på hele avsnittet, ikke bare på eksempelet rett foran."},
+  {t:"For this reason, a hard game can prepare young people for difficult tasks at school and later in life.",ok:1,
+   fb:"Setningen går fra eksempelet tilbake til hovedpoenget og viser hvorfor det betyr noe også utenfor spillet. Legg også merke til at «For this reason» viser at dette følger av det som er sagt."},
+  {t:"In other words, games show young people that patience can turn failure into success.",ok:1,
+   fb:"Setningen sier poenget med nye ord, kort og tydelig. Legg også merke til at «In other words» varsler at du sier det samme på en ny måte."},
+  {t:"Some games have more than one hundred levels.",ok:0,
+   fb:"Ny og uvedkommende informasjon. Hvor mange brett et spill har, sier ingenting om å ikke gi opp, og avsnittet slutter på en tilfeldig opplysning."},
+  {t:"Therefore, young people who play games will never give up on anything.",ok:0,
+   fb:"Overdrevet og ulogisk. Avsnittet viser at gaming kan gi øvelse i å prøve igjen, ikke at de som spiller, aldri gir opp. En så sterk påstand er lett å avvise."},
+  {t:"In conclusion, gaming teaches young people everything they need to know about life.",ok:0,
+   fb:"Setningen gjentar den overdrevne påstanden fra den opprinnelige temasetningen, den som ble forkastet. «In conclusion» hører dessuten hjemme i avslutningen av hele teksten, ikke i et avsnitt i hoveddelen."}]}
+];
+const L="ABCDEFGH";
+const shuf=n=>{const a=[...Array(n).keys()];for(let i=n-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const INTRO={id:"innledning",title:"Innledning",thesis:3,s:[
+  "Many young people in Norway spend some of their free time playing video games, either alone or together with friends.",
+  "Some adults think of gaming as a waste of time.",
+  "However, there is often more going on in front of the screen than they realise.",
+  "For many young people, gaming is valuable not only as a way to have fun, but also as a way to stay close to friends and learn useful skills."],
+ note:"Innledningen er ferdig skrevet. Den siste setningen er problemstillingen. Den er en påstand, ikke et spørsmål, og den svarer på oppgaven med ordet «valuable» fra oppgaveteksten. Den antyder hva avsnittene skal handle om, vennskap og nyttige ferdigheter, uten å ramse opp alle punktene på forhånd. Da blir det mer spennende å lese videre."};
+const OUTRO={id:"avslutning",title:"Avslutning",thesis:0,s:[
+  "In conclusion, gaming can be valuable for young people in several ways.",
+  "Playing online helps them stay in touch with their friends, even when they live far apart.",
+  "Many games also give them a natural reason to practise English.",
+  "Finally, difficult games teach them to keep trying when something goes wrong.",
+  "Gaming may look like a waste of time from the outside, but for many young people it is much more than that."],
+ note:"Avslutningen er ferdig skrevet. Den første setningen gjentar svaret på oppgaven, og deretter oppsummeres de tre hovedpunktene. Det kommer ingen ny informasjon. Den siste setningen viser tilbake til innledningen, der det står at noen voksne ser på gaming som bortkastet tid. Her passer «In conclusion», fordi dette er avslutningen av hele teksten."};
+const PARTS=[{k:"f",d:INTRO,id:INTRO.id},...P.map((p,i)=>({k:"p",i,id:p.id})),{k:"f",d:OUTRO,id:OUTRO.id}];
+let st={},saved={},confirming=null;
+
+/* Valgene lagres i øktlageret: De varer så lenge fanen er åpen, også om siden lastes inn på nytt. Lagres per id. */
+const STORE="indre-struktur:"+location.pathname;
+function persist(){
+  try{
+    const o={};Object.keys(saved).forEach(n=>{const x=saved[n];if(x&&PARTS[n])o[PARTS[n].id]={...x,full:false,flash:false};});
+    sessionStorage.setItem(STORE,JSON.stringify(o));
+  }catch(e){}
+}
+function restore(){
+  try{
+    const o=JSON.parse(sessionStorage.getItem(STORE)||"{}");
+    PARTS.forEach((part,n)=>{const x=o[part.id];if(!x)return;
+      if(part.k==="f"){saved[n]={...fresh(n)};return;}
+      const p=P[part.i];
+      if(Array.isArray(x.tsOrd)&&x.tsOrd.length===p.ts.length&&Array.isArray(x.csOrd)&&x.csOrd.length===p.cs.length&&(x.ts==null||p.ts[x.ts])&&(x.cs==null||p.cs[x.cs]))
+        saved[n]={...x,part:n,p:part.i,flash:false,full:false,tried:x.tried||[]};});
+  }catch(e){}
+}
+
+function bodyOf(pi,tsI,csI,withCs){
+  const p=P[pi],ts=p.ts[tsI];
+  let b=(ts&&ts.ok?ts.body:p.body0.map((_,i)=>i)).map(x=>typeof x==="number"?{t:p.body0[x],same:1}:{...x});
+  const cs=p.cs[csI];
+  if(withCs&&cs&&cs.ok&&cs.edit){
+    b=b.map(s=>s.t&&s.t.includes(cs.edit.find)?{...s,t:s.t.replace(cs.edit.find,cs.edit.to),csEdit:cs.edit.why,prev:s.t,same:0}:s);
+  }
+  return b;
+}
+function body(){return bodyOf(st.p,st.ts,st.cs,st.step>0);}
+const stOf=i=>saved[PARTS.findIndex(x=>x.k==="p"&&x.i===i)];
+const isDone=i=>{const x=stOf(i);return !!(x&&x.step>=1&&x.ts!=null&&x.cs!=null&&P[i].ts[x.ts].ok&&P[i].cs[x.cs].ok);};
+const allDone=()=>P.every((_,i)=>isDone(i));
+const fullBtn=()=>`<button class="btn ghost" id="fulltext" ${allDone()?"":"disabled"} title="${allDone()?"":"Blir aktiv når alle avsnittene er ferdige"}">Se ferdig tekst</button>`;
+const legend=`<div class="legend"><span><em class="sw ts">tekst</em>Temasetning</span><span><em class="sw cs">tekst</em>Konkluderende setning</span><span><em class="sw chg">tekst</em>Endret for å passe</span><span><em class="sw bad">tekst</em>Fungerer ikke</span></div>`;
+function renderPaper(){
+  const p=P[st.p],ts=p.ts[st.ts],cs=p.cs[st.cs];
+  let h=`<p class="ptitle">${esc(p.title)}</p><p class="para" lang="en">`;
+  if(st.step===0&&ts==null) h+=`<span class="s ts orig">${esc(p.ts0)}</span> `;
+  else h+=`<span class="s ts ${ts.ok?"":"bad"}${st.flash?" pop":""}">${esc(ts.t)}</span> `;
+  h+=body().filter(s=>!s.del).map(s=>`<span class="s${s.same?"":" chg"}">${esc(s.t)}</span>`).join(" ");
+  if(st.step===0) h+=` <span class="slot" lang="nb">konkluderende setning mangler</span>`;
+  else if(cs==null) h+=` <span class="slot" lang="nb">velg konkluderende setning nedenfor</span>`;
+  else h+=` <span class="s cs ${cs.ok?"":"bad"}">${esc(cs.t)}</span>`;
+  h+=`</p>`+legend;
+  $("paper").innerHTML=h;
+}
+function fixedPara(d,mark){
+  return `<p class="para fixed" lang="en">${d.s.map((x,i)=>`<span class="s${mark&&i===d.thesis?" ts":""}">${esc(x)}</span>`).join(" ")}</p>`;
+}
+function changeList(){
+  const p=P[st.p],items=body().filter(s=>!s.same).map(s=>{
+    let old="";
+    if(s.csEdit) old=`<del>${esc(s.prev)}</del>`;
+    else if(s.add) old=`<del style="text-decoration:none">(ny setning)</del>`;
+    else if(s.del) return `<li><del lang="en">${esc(p.body0[s.from])}</del><ins>(fjernet)</ins><small>${esc(s.why)}</small></li>`;
+    else old=[].concat(s.from).map(i=>`<del>${esc(p.body0[i])}</del>`).join(" ");
+    return `<li><span lang="en">${old}<ins>${esc(s.t)}</ins></span><small>${esc(s.csEdit||s.why)}</small></li>`;
+  });
+  if(!items.length) return "";
+  return `<details class="changes" open><summary>Hva ble endret i avsnittet? (${items.length})</summary><ol>${items.join("")}</ol></details>`;
+}
+function opts(list,sel,key,ord){
+  return `<ul class="opts" lang="en">${ord.map((i,n)=>[list[i],i,n]).map(([o,i,n])=>`<li><button class="opt ${sel===i?(o.ok?"g":"b"):""}${st.tried.includes(key+i)&&sel!==i?" tried":""}" data-k="${L[n]}" data-i="${i}" aria-pressed="${sel===i}">${esc(o.t)}</button></li>`).join("")}</ul>`;
+}
+/* Merknaden om endringen lenger opp vises bare når endringen faktisk skjer. */
+function fb(o){
+  if(!o) return "";
+  let t=o.fb;
+  if(o.ok&&o.edit&&st.step>0&&body().some(s=>s.csEdit)) t+=" "+o.edit.note;
+  return `<div class="fb ${o.ok?"g":"b"}" role="status"><b>Lærerens kommentar til ditt valg</b><p><strong>${o.ok?"Bra valg!":"Ikke helt."}</strong> ${esc(t)}</p></div>`;
+}
+const pen=p=>`<div class="pen"><b>Lærerens kommentar til originalen</b><q class="origq" lang="en">${esc(p.ts0)}</q><p>${esc(p.why0)}</p></div>`;
+const nextBtn=()=>st.part<PARTS.length-1?`<button class="btn ghost" id="nextp">Neste del</button>`:"";
+function render(){
+  const part=PARTS[st.part];
+  $("steps").innerHTML=part.k==="p"&&!st.full?["1 Temasetning","2 Konkluderende setning"].map((s,i)=>`<span class="step ${i===st.step?"on":i<st.step?"done":""}">${s}</span>`).join(""):"";
+  renderReset();
+  if(st.full){
+    $("main").classList.add("full");
+    $("fullhead").innerHTML=`<p class="task" style="margin-top:0">Ferdig tekst</p><p class="hint">Les teksten som en helhet. Henger avsnittene godt sammen? Legg merke til hvordan problemstillingen i innledningen blir besvart avsnitt for avsnitt.</p>`;
+    $("paper").innerHTML=`<h2 class="etitle" lang="en">Why Gaming Can Be Valuable for Young People</h2>`+fixedPara(INTRO)+P.map((p,i)=>{const x=stOf(i);return `<p class="para" lang="en"><span class="s ts">${esc(p.ts[x.ts].t)}</span> ${bodyOf(i,x.ts,x.cs,true).filter(s=>!s.del).map(s=>esc(s.t)).join(" ")} <span class="s cs">${esc(p.cs[x.cs].t)}</span></p>`;}).join("")+fixedPara(OUTRO)+`<div class="legend"><span><i style="background:var(--ts)"></i>Temasetning</span><span><i style="background:var(--cs)"></i>Konkluderende setning</span></div>`;
+    const leads=P.map((p,i)=>{const t=p.cs[stOf(i).cs].t,w=t.split(" ");const c=w.slice(0,4).join(" ").indexOf(",");return c>=0?t.slice(0,c):w.slice(0,2).join(" ");});
+    const groups={};leads.forEach((l,i)=>(groups[l]=groups[l]||[]).push(i));
+    const reps=Object.entries(groups).filter(([,v])=>v.length>1);
+    const nums=v=>v.map(i=>i+1).join(v.length>2?", ":" og ").replace(/, (\d+)$/," og $1");
+    const warn=reps.length?`<div class="pen warn"><b>Obs! Samme innledning flere ganger</b>${reps.map(([l,v])=>`<p>De konkluderende setningene i avsnitt ${nums(v)} begynner ${v.length===2?"begge":"alle"} med «${esc(l)}».</p>`).join("")}<p>Hver for seg passer de fint, men i en hel tekst blir det ensformig når samme uttrykk går igjen. Gå tilbake og vurder å velge en annen konkluderende setning i ett eller flere av avsnittene.</p><div class="acts">${[...new Set(reps.flatMap(([,v])=>v))].sort().map(i=>`<button class="btn ghost" data-goto="${PARTS.findIndex(x=>x.k==="p"&&x.i===i)}">Gå til avsnitt ${i+1}</button>`).join("")}</div></div>`:"";
+    $("work").innerHTML=warn+`<div class="acts"><button class="btn ghost" id="leave">Tilbake</button></div>`;
+    return;
+  }
+  $("main").classList.remove("full");$("fullhead").innerHTML="";
+  if(part.k==="f"){
+    $("paper").innerHTML=`<p class="ptitle">${esc(part.d.title)} (ferdig skrevet)</p>`+fixedPara(part.d,1)+`<div class="legend"><span><i style="background:var(--ts)"></i>${part.d===INTRO?"Problemstilling":"Svar på problemstillingen"}</span></div>`;
+    $("work").innerHTML=`<div class="fb g fixedfb"><b>${esc(part.d.title)}</b><p>${esc(part.d.note)}</p></div><div class="acts">${nextBtn()}${part.d===OUTRO?fullBtn():""}</div>`;
+    persist();
+    return;
+  }
+  const p=P[st.p];
+  renderPaper();
+  let h="";
+  if(st.step===0){
+    const o=p.ts[st.ts];
+    h=`<p class="task">Velg en bedre temasetning</p>${pen(p)}${fb(o)}<p class="hint">Hvilken av setningene nedenfor får best frem hovedpoenget i avsnittet?</p>${opts(p.ts,st.ts,"t",st.tsOrd)}${o&&o.ok?changeList():""}
+    <div class="acts"><button class="btn" id="next" ${o&&o.ok?"":"disabled"}>Videre til konkluderende setning</button></div>`;
+  }else if(st.step===1){
+    const o=p.cs[st.cs];
+    h=`<p class="task">Velg konkluderende setning</p>${pen(p)}${fb(o)}<p class="hint">Avsnittet slutter nå på et eksempel. Hvilken setning fører leseren tilbake til hovedpoenget i temasetningen?</p>${opts(p.cs,st.cs,"c",st.csOrd)}${changeList()}
+    <div class="acts"><button class="btn ghost" id="back">Tilbake til temasetning</button><button class="btn" id="next" ${o&&o.ok?"":"disabled"}>Se ferdig avsnitt</button>${fullBtn()}</div>`;
+  }else{
+    h=`<p class="task">Ferdig avsnitt</p>${pen(p)}<p class="hint">Sammenlign med originalen: Temasetningen sier nå hva avsnittet skal bevise, og den konkluderende setningen fører leseren tilbake dit.</p>${changeList()}
+    <div class="acts"><button class="btn ghost" id="redo">Prøv andre valg</button>${nextBtn()}${fullBtn()}</div>`;
+  }
+  $("work").innerHTML=h;
+  st.flash=false;
+  persist();
+}
+$("pick").innerHTML=PARTS.map((x,i)=>`<option value="${i}">${esc(x.k==="p"?P[x.i].title:x.d.title)}</option>`).join("");
+function fresh(n){
+  const part=PARTS[n],i=part.k==="p"?part.i:null;
+  return {part:n,p:i,step:0,ts:null,cs:null,tried:[],flash:false,full:false,
+      tsOrd:i==null?[]:shuf(P[i].ts.length),csOrd:i==null?[]:shuf(P[i].cs.length)};
+}
+function show(n,reset){
+  confirming=null;
+  if(reset||!saved[n]) saved[n]=fresh(n);
+  st=saved[n];st.full=false;st.flash=false;
+  $("pick").value=n;render();
+}
+/* Navigasjon går via skript, så lenkene virker også når siden vises i en innebygd ramme (forhåndsvisning). */
+function go(n){
+  const h="#"+PARTS[n].id;
+  try{ if(location.hash!==h) history.pushState(null,"",h); }catch(e){}
+  show(n);
+}
+function route(){
+  const h=decodeURIComponent(location.hash.replace(/^#/,""));
+  const n=PARTS.findIndex(x=>x.id===h);
+  show(n>=0?n:0);
+}
+function renderReset(){
+  const isP=PARTS[st.part].k==="p"&&!st.full;
+  $("resetbox").innerHTML=confirming
+   ?`<span class="confirm">${confirming==="one"?"Slette alle valg i dette avsnittet?":"Slette alle valg i hele oppgaven?"}</span><button class="reset yes" id="resetyes">Ja, nullstill</button><button class="reset" id="resetno">Avbryt</button>`
+   :`${isP?`<button class="reset" id="resetone">Nullstill avsnitt</button>`:""}<button class="reset" id="resetask">Nullstill oppgave</button>`;
+}
+$("resetbox").addEventListener("click",e=>{
+  const b=e.target.closest("button");if(!b)return;
+  if(b.id==="resetone")confirming="one";
+  else if(b.id==="resetask")confirming="all";
+  else if(b.id==="resetno")confirming=null;
+  else if(b.id==="resetyes"){
+    if(confirming==="one"){show(st.part,true);}
+    else{saved={};persist();go(0);}
+    window.scrollTo({top:0,behavior:"smooth"});return;
+  }
+  renderReset();
+});
+$("pick").addEventListener("change",e=>go(+e.target.value));
+$("work").addEventListener("click",e=>{
+  const b=e.target.closest("button");if(!b||b.disabled)return;
+  if(b.dataset.goto!=null){go(+b.dataset.goto);window.scrollTo({top:0,behavior:"smooth"});return;}
+  if(b.dataset.i!=null){
+    const i=+b.dataset.i;
+    if(st.step===0){st.ts=i;st.cs=null;st.flash=true;st.tried.push("t"+i);}
+    else{st.cs=i;st.tried.push("c"+i);}
+    render();return;
+  }
+  if(b.id==="next"){st.step++;if(st.step===1)st.csOrd=shuf(P[st.p].cs.length);render();$("paper").scrollIntoView({behavior:"smooth",block:"start"});}
+  else if(b.id==="back"){st.step=0;st.cs=null;st.tsOrd=shuf(P[st.p].ts.length);render();}
+  else if(b.id==="redo"){show(st.part,true);}
+  else if(b.id==="nextp"){go(st.part+1);window.scrollTo({top:0,behavior:"smooth"});}
+  else if(b.id==="fulltext"){st.full=true;render();window.scrollTo({top:0,behavior:"smooth"});}
+  else if(b.id==="leave"){st.full=false;render();}
+});
+window.addEventListener("hashchange",route);
+window.addEventListener("popstate",route);
+restore();
+route();
+}
+</script>
+</body>
+</html>
