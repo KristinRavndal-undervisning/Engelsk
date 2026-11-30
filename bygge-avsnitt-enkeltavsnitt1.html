@@ -1,0 +1,826 @@
+<!DOCTYPE html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Å bygge opp avsnitt 1</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&family=Fredoka:wght@600&family=Literata:opsz,wght@7..72,400;7..72,600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;
+--bg:#e3ece7;--paper:#ffffff;--ink:#1b1b1d;
+--soft:#5d5d63;--rule:#dfe6ee;--red:#d1291f;
+--ts:#ffe76a;--cs:#b9f0c9;--ok:#18794e;
+--okbg:#e7f6ee;--badbg:#fdecea;--line:#cfdad3}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1100px;margin:0 auto;padding:clamp(18px,3vw,40px) max(3vw,14px) 56px}
+.right{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.reset{font:600 14px Figtree,sans-serif;min-height:44px;padding:8px 14px;border-radius:99px;border:1.5px solid var(--line);background:transparent;color:var(--soft);cursor:pointer}.reset:hover{color:var(--red);border-color:var(--red)}.reset.yes{background:var(--red);border-color:var(--red);color:#fff}
+.confirm{font-size:14px;color:var(--red);font-weight:600}
+h1{font:600 clamp(32px,5vw,50px)/1.08 Fredoka,Figtree,system-ui,sans-serif;margin:0 0 22px;text-wrap:balance;letter-spacing:.005em;text-shadow:3px 3px 0 var(--ts),0 6px 14px #0002}
+h2{font:800 22px/1.25 Figtree,system-ui,sans-serif;margin:34px 0 12px}
+.home{display:inline-flex;align-items:center;gap:6px;font:600 15px Figtree,sans-serif;color:var(--ink);text-decoration:none;min-height:44px;margin:-8px 0 6px}.home:hover{color:var(--red)}
+.assign{margin:6px 0 16px;padding:10px 16px;border:2px solid var(--ink);border-radius:10px;background:var(--paper)}.assign span{display:block;font:600 13px Figtree,sans-serif;color:var(--soft)}.assign p{margin:2px 0 0;font:600 17px/1.4 Figtree,system-ui,sans-serif}
+.pickl{display:flex;flex-direction:column;gap:4px;font-weight:600;font-size:15px}.pickl small{font-weight:400;font-size:13px;color:var(--soft)}
+.lead{color:var(--soft);margin:0 0 20px;max-width:80ch}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;justify-content:space-between;margin-bottom:14px}
+.steps{display:flex;gap:6px;flex-wrap:wrap}
+.step{font-size:14px;padding:6px 12px;border-radius:99px;border:1.5px solid var(--line);color:var(--soft)}
+.step.on{border-color:var(--ink);color:var(--ink);font-weight:600}
+.step.done{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+select{font:inherit;font-size:16px;padding:8px 10px;border-radius:8px;border:1.5px solid var(--line);background:var(--paper);color:var(--ink);min-height:44px;max-width:100%}
+.paper{position:relative;background:var(--paper);border-radius:6px;box-shadow:0 1px 0 var(--line),0 18px 40px -24px #0005;
+padding:30px clamp(18px,4vw,40px) 30px clamp(44px,8vw,78px);
+background-image:linear-gradient(var(--paper) 28px,transparent 28px),repeating-linear-gradient(to bottom,transparent 0 33px,var(--rule) 33px 34px)}
+.paper::before{content:"";position:absolute;top:0;bottom:0;left:clamp(30px,6vw,58px);width:2px;background:var(--red);opacity:.55}
+.ptitle{font:600 13px/1 Figtree,sans-serif;color:var(--soft);margin:0 0 12px}
+.para{font:17.5px/34px Literata,Georgia,serif;margin:0}
+.s{transition:background .4s}
+.ts{background:linear-gradient(transparent 12%,var(--ts) 12%,var(--ts) 88%,transparent 88%);padding:0 2px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.cs{background:linear-gradient(transparent 12%,var(--cs) 12%,var(--cs) 88%,transparent 88%);padding:0 2px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.bad{text-decoration:line-through wavy var(--red);text-decoration-thickness:1.5px}
+.orig{text-decoration:underline wavy var(--red);text-decoration-thickness:1.5px;text-underline-offset:5px}
+.pen{margin:0 0 14px;border-left:5px solid var(--red);background:var(--badbg);border-radius:10px;padding:14px 16px}.pen b{display:block;margin-bottom:4px;color:var(--red)}.pen p{margin:0}
+.origq{display:block;margin:0 0 8px;font:italic 16.5px/1.45 Literata,Georgia,serif;text-decoration:underline wavy var(--red);text-decoration-thickness:1.5px;text-underline-offset:5px}
+.chg{border-bottom:2px dotted var(--red)}
+.slot{display:inline-block;border:1.5px dashed var(--soft);border-radius:4px;padding:0 8px;line-height:26px;color:var(--soft);font:italic 15px Figtree,sans-serif}
+.legend{display:flex;flex-wrap:wrap;gap:14px;margin-top:16px;font-size:13px;color:var(--soft)}
+.legend .sw{font:15px/1.6 Literata,Georgia,serif;font-style:normal;margin-right:6px}
+.task{margin:28px 0 10px;font-size:20px;font-weight:800}
+.hint{color:var(--soft);margin:0 0 14px;font-size:15px}
+.opts{display:grid;gap:10px;margin:0;padding:0;list-style:none}
+.opt{width:100%;text-align:left;font:16px/1.45 Literata,Georgia,serif;color:var(--ink);background:var(--paper);border:1.5px solid var(--line);border-radius:10px;padding:13px 16px 13px 48px;cursor:pointer;position:relative;min-height:44px}
+.opt::before{content:attr(data-k);position:absolute;left:14px;top:12px;width:24px;height:24px;border-radius:50%;border:1.5px solid var(--soft);font:600 13px/21px Figtree,sans-serif;text-align:center;color:var(--soft)}
+.opt:hover{border-color:var(--ink)}
+.opt:focus-visible,button:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.opt[aria-pressed=true]{border-color:var(--ink);border-width:2px}
+.opt.g[aria-pressed=true]{border-color:var(--ok);background:var(--okbg)}
+.opt.b[aria-pressed=true]{border-color:var(--red);background:var(--badbg)}
+.opt.g[aria-pressed=true]::before{content:"✓";background:var(--ok);border-color:var(--ok);color:#fff}
+.opt.b[aria-pressed=true]::before{content:"✕";background:var(--red);border-color:var(--red);color:#fff}
+.opt.tried{opacity:.6}
+.fb{margin:0 0 14px;border-radius:10px;padding:14px 16px;border-left:5px solid}
+.fb.g{background:var(--okbg);border-color:var(--ok)}.fb.b{background:var(--badbg);border-color:var(--red)}
+.fb b{display:block;margin-bottom:4px}.fb.g b{color:var(--ok)}.fb.b b{color:var(--red)}
+.fb p{margin:0}
+.changes{margin-top:14px;border:1.5px solid var(--line);border-radius:10px;background:var(--paper)}
+.changes summary{cursor:pointer;padding:12px 16px;font-weight:600;min-height:44px}
+.changes ol{margin:0;padding:0 16px 14px 36px;display:grid;gap:12px}
+.changes del{color:var(--soft);text-decoration-color:var(--red)}
+.changes ins{text-decoration:none;display:block;font-family:Literata,Georgia,serif}
+.changes small{display:block;color:var(--soft);font-size:14px;margin-top:2px}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.btn{font:600 16px Figtree,sans-serif;min-height:44px;padding:10px 18px;border-radius:99px;border:1.5px solid var(--ink);background:var(--ink);color:var(--paper);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
+.btn.ghost{background:transparent;color:var(--ink)}
+.btn[disabled]{opacity:.35;cursor:not-allowed}
+.pop{animation:pop .5s ease}
+@keyframes pop{from{background-color:var(--ts)}}
+/* Meny */
+.intro{font-size:clamp(17px,1.8vw,19px);max-width:70ch;margin:0 0 22px}
+.explain{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
+.ex{background:#f2f7f4;border-radius:12px;padding:18px 20px;border:1.5px solid #d2ded7}
+.ex h3{margin:0 0 6px;font:800 19px/1.3 Figtree,sans-serif}
+.ex h3 .mk{padding:0 4px}
+.ex p{margin:0 0 10px}
+.ex ul{margin:0 0 10px;padding-left:20px}
+.ex .sample{font:16px/1.5 Literata,Georgia,serif;margin:10px 0 0;padding:10px 12px;border-radius:8px;background:var(--paper)}
+.ex .sample small{display:block;font:600 12px Figtree,sans-serif;color:var(--soft);margin-bottom:2px}
+.flow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;list-style:none;padding:0;margin:0}
+.flow li{background:var(--paper);border:1.5px solid var(--line);border-radius:99px;padding:6px 12px;font-size:15px;font-weight:600}
+.flow li.a{background:var(--ts);border-color:#e3c93d}.flow li.c{background:var(--cs);border-color:#86d39e}
+.flow .arr{border:0;background:none;padding:0 2px;color:var(--soft);font-weight:400}
+.how{margin:0;padding-left:22px;max-width:75ch}.how li{margin-bottom:6px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px;list-style:none;padding:0;margin:0}
+.card{display:flex;flex-direction:column;gap:8px;height:100%;background:var(--paper);border:1.5px solid var(--line);border-radius:12px;padding:16px 18px;color:var(--ink);text-decoration:none;min-height:44px;transition:border-color .2s,transform .2s}
+.card:hover{border-color:var(--ink);transform:translateY(-2px)}
+.card .num{font:600 13px Figtree,sans-serif;color:var(--soft)}
+.card .nm{font:800 19px/1.3 Figtree,sans-serif}
+.card .tq{font:italic 15.5px/1.45 Literata,Georgia,serif;color:var(--ink)}
+.card .stat{margin-top:auto;font-size:14px;font-weight:600;color:var(--soft)}
+.card .stat.done{color:var(--ok)}.card .stat.go{color:var(--ink)}
+.sec{color:var(--soft);margin:-4px 0 14px;max-width:75ch}
+.dex{margin:0 0 16px;max-width:none}
+.card .role{font:600 14px Figtree,sans-serif;color:var(--ink);background:#eef5f1;border-radius:6px;padding:4px 8px;align-self:flex-start}
+.assign .arole{display:block;margin-top:6px;font:600 14px Figtree,sans-serif;color:var(--ink);background:#eef5f1;border-radius:6px;padding:4px 8px}
+.menufoot{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:20px}
+/* Pro tip (bare på menyen) */
+.wrap{position:relative}
+.protip{position:absolute;top:clamp(14px,2.6vw,34px);right:max(3vw,14px);z-index:5;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:7px 16px 7px 10px;border-radius:99px;border:1.5px solid #f1cf5e;background:#fffdf4;color:var(--ink);font:800 15px/1 Figtree,system-ui,sans-serif;letter-spacing:.02em;cursor:pointer;box-shadow:0 10px 24px -12px #d99a0080,0 2px 0 #f1cf5e66;animation:pt-float 4.5s ease-in-out infinite}
+.protip:hover{border-color:#e0a800;box-shadow:0 12px 28px -10px #d99a00aa,0 2px 0 #f1cf5e}
+.protip svg{width:30px;height:30px;overflow:visible;flex:none}
+.protip .halo{animation:pt-glow 2.6s ease-in-out infinite;transform-origin:16px 13px}
+.protip .bulb{animation:pt-hue 6s linear infinite}
+.protip .spark{animation:pt-spark 2.2s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+.protip .spark.s2{animation-delay:.7s}.protip .spark.s3{animation-delay:1.4s}
+@keyframes pt-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+@keyframes pt-glow{0%,100%{opacity:.35;transform:scale(.85)}50%{opacity:.95;transform:scale(1.15)}}
+@keyframes pt-hue{0%{fill:#ffd43b}25%{fill:#ffb347}50%{fill:#ff8fb3}75%{fill:#8fd8ff}100%{fill:#ffd43b}}
+@keyframes pt-spark{0%,100%{opacity:0;transform:scale(.3)}50%{opacity:1;transform:scale(1)}}
+.tipdlg{max-width:min(540px,calc(100vw - 32px));border:0;border-radius:16px;padding:0;color:var(--ink);box-shadow:0 30px 80px -20px #0007}
+.tipdlg::backdrop{background:#1b1b1d66}
+.tipdlg .in{position:relative;padding:26px 26px 22px;background:var(--paper);border-top:6px solid #ffd43b}
+.tipdlg h2{margin:0 44px 12px 0;font:600 26px/1.15 Fredoka,Figtree,sans-serif;display:flex;align-items:center;gap:10px}
+.tipdlg h2 svg{width:30px;height:30px}
+.tipdlg p{margin:0 0 12px}
+.tipdlg ul{margin:0 0 14px;padding-left:20px}.tipdlg li{margin-bottom:8px}
+.tipdlg .x{position:absolute;top:12px;right:12px;width:44px;height:44px;border-radius:50%;border:1.5px solid var(--line);background:var(--paper);font:600 22px/1 Figtree,sans-serif;color:var(--ink);cursor:pointer}
+.tipdlg .x:hover{border-color:var(--ink)}
+@media(max-width:600px){h1.menuh{margin-top:56px}}
+@media(prefers-reduced-motion:reduce){.protip,.protip .halo,.protip .bulb,.protip .spark{animation:none}.protip .spark{opacity:.8}}
+@media(prefers-reduced-motion:reduce){.pop{animation:none}.s{transition:none}.card{transition:none}.card:hover{transform:none}}
+@media(max-width:600px){.para{font-size:16.5px}.explain,.cards{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<script>
+{
+/* ====================================================================
+   ENKEL VARIANT: frittstående avsnitt, hvert med sin egen oppgave.
+   - Rekkefølgen i listen P bestemmer rekkefølgen og nummereringen.
+   - Hvert avsnitt trenger en unik id. Den blir fast lenke:
+     bygge-avsnitt-enkeltavsnitt1.html#id
+   - group: utelates for forklarende avsnitt, "d" for drøftende
+     og "r" for reflekterende. Hvert avsnitt har sin egen oppgave.
+   ==================================================================== */
+const P=[
+{id:"kjaeledyr",name:"Kjæledyr og ansvar",short:"Kjæledyr og ansvar",err:"Kunngjøring",
+ task:"Explain how having a pet can teach young people responsibility.",
+ ts0:"In this paragraph, I am going to write about pets.",
+ why0:"Temasetningen er en kunngjøring. Den forteller hva avsnittet handler om, men ikke hva du vil si om det. Leseren får vite emnet, men ikke hvordan et kjæledyr kan lære unge ansvar, og det er det oppgaven spør om. «In this paragraph, I am going to …» handler dessuten om deg som skriver, ikke om saken. Gå heller rett på poenget.",
+ body0:[
+  "A pet needs food, water and care, and it cannot get these things on its own.",
+  "If the owner forgets, it is the animal that suffers.",
+  "For this reason, the owner has to think about someone other than themselves.",
+  "Walking a dog is a good example.",
+  "Even on a cold and rainy morning, the dog needs to go out before school.",
+  "Getting up early when they would rather stay in bed, young people learn that some tasks cannot wait.",
+  "After a while, many of them take the dog out without being told."],
+ ts:[
+  {t:"Having a pet can teach young people responsibility because the animal depends on them every day.",ok:1,
+   fb:"Setningen svarer direkte på oppgaven og sier hvorfor: Dyret er avhengig av eieren hver dag. Resten av avsnittet forklarer dette, og eksempelet med hunden viser det i praksis.",
+   body:[0,1,2,3,4,5,6]},
+  {t:"One important thing young people can learn from having a pet is to take responsibility for another living being.",ok:1,
+   fb:"Setningen er en tydelig påstand som svarer på oppgaven. Den sier hva de unge lærer: å ta ansvar for et annet levende vesen. Legg også merke til at «One important thing» viser at dette er én av flere ting man kan lære.",
+   body:[0,1,2,3,4,5,6]},
+  {t:"Looking after a pet can teach young people that some tasks cannot wait.",ok:1,
+   fb:"Fungerer, men gjør avsnittet smalere: Nå handler det om at noen oppgaver ikke kan vente. To setninger er derfor justert så de passer.",
+   body:[0,1,
+    {t:"The animal therefore has to be fed and walked every day, whether the owner feels like it or not.",from:2,why:"Temasetningen handler om oppgaver som ikke kan vente, så setningen viser nå at stellet må gjøres hver dag."},
+    3,4,
+    {t:"Getting up early when they would rather stay in bed, young people learn to put the dog's needs before their own.",from:5,why:"Temasetningen sier allerede at noen oppgaver ikke kan vente. Setningen bygger videre i stedet for å gjenta."},
+    6]},
+  {t:"Dogs need to go for a walk every day.",ok:0,
+   fb:"For smalt. Dette er eksempelet i avsnittet, ikke hovedpoenget. Setningen sier ingenting om ansvar, og setningene om hvorfor dyret trenger eieren, ville falle utenfor."},
+  {t:"Pets are nice to have.",ok:0,
+   fb:"For vagt. Setningen sier at kjæledyr er fine, men ikke hva de kan lære unge. Leseren vet ikke hva avsnittet skal vise."},
+  {t:"Many people are allergic to cats.",ok:0,
+   fb:"Bom på oppgaven. Allergi har ingenting med ansvar å gjøre. Resten av avsnittet ville ikke passe til setningen."}],
+ cs:[
+  {t:"In short, looking after a pet every day is a practical lesson in taking responsibility.",ok:1,
+   fb:"Setningen oppsummerer avsnittet kort og tydelig og fører leseren tilbake til hovedpoenget om ansvar. Legg også merke til at «In short» varsler at nå kommer en oppsummering."},
+  {t:"All in all, a pet gives young people a daily reminder that their actions matter to someone else.",ok:1,
+   fb:"Setningen samler hele avsnittet og sier hovedpoenget med nye ord. Legg også merke til at «All in all» viser at setningen bygger på hele avsnittet, ikke bare på eksempelet rett foran."},
+  {t:"For this reason, a pet can be a good teacher of responsibility.",ok:1,
+   fb:"Setningen går fra eksempelet med hunden tilbake til hovedpoenget og svarer på oppgaven en gang til. Legg også merke til at «For this reason» viser at dette følger av det som er sagt.",
+   edit:{note:"Uttrykket stod allerede i avsnittet, så der er setningen justert.",find:"For this reason, the owner has to",to:"The owner therefore has to",why:"Konklusjonen begynner med «For this reason», så uttrykket er tatt ut her for å unngå gjentakelse."}},
+  {t:"Some people prefer cats to dogs.",ok:0,
+   fb:"Ny og uvedkommende informasjon. Om man liker katter eller hunder best, sier ingenting om ansvar, og avsnittet slutter på en tilfeldig opplysning."},
+  {t:"As a result, all young people should get a dog.",ok:0,
+   fb:"Ulogisk og overdrevet. Avsnittet forklarer hva man kan lære av et kjæledyr, men det argumenterer ikke for at alle bør skaffe seg hund."},
+  {t:"In conclusion, I have now written about pets.",ok:0,
+   fb:"Setningen gjentar bare kunngjøringen fra den opprinnelige temasetningen, den som ble forkastet, og sier fortsatt ikke noe om ansvar. «In conclusion» hører dessuten hjemme i avslutningen av en hel tekst, ikke i et enkelt avsnitt."}]},
+
+{id:"karakterpress",name:"Karakterpress",short:"Karakterpress",err:"Retorisk spørsmål",
+ task:"Explain why many students feel pressure to get good grades.",
+ ts0:"Why do students care so much about grades?",
+ why0:"Temasetningen er et retorisk spørsmål. Den stiller spørsmålet, men svarer ikke på det. Leseren vet derfor ikke hva avsnittet skal vise. Oppgaven spør hvorfor elever føler press, og da bør temasetningen si svaret med én gang.",
+ body0:[
+  "This is easy to understand, since grades are often used to decide who gets a place at the next school.",
+  "As a result, every test can start to feel like a step towards or away from the future they want.",
+  "When so much seems to depend on one result, it can be hard to relax.",
+  "The week before an important test is a good example.",
+  "A student who dreams of becoming a doctor may feel that one bad grade could ruin everything.",
+  "Worrying about the result, they may sleep badly and find it harder to concentrate.",
+  "The pressure may then stop them from doing their best on the test they care so much about."],
+ ts:[
+  {t:"Many students feel pressure to get good grades because they believe their grades will decide their future.",ok:1,
+   fb:"Setningen svarer direkte på oppgaven med én tydelig grunn: Elevene tror at karakterene avgjør fremtiden. Resten av avsnittet forklarer hvorfor, og eksempelet viser hva presset kan føre til.",
+   body:[0,1,2,3,4,5,6]},
+  {t:"One important reason why students feel pressure about grades is that grades are used to decide who gets a place at the next school.",ok:1,
+   fb:"Setningen svarer på oppgaven med én konkret grunn. Legg også merke til at «One important reason» viser at dette er én av flere grunner, og at avsnittet tar for seg denne ene.",
+   body:[
+    {del:1,from:0,why:"Temasetningen sier allerede at karakterene avgjør hvem som får plass. Setningen ville bare gjentatt den."},
+    1,2,3,4,5,6]},
+  {t:"Many students feel pressure about grades because they are afraid of not getting into the study programme they dream of.",ok:1,
+   fb:"Fungerer, men gjør avsnittet smalere: Nå handler det om drømmestudiet, ikke om fremtiden generelt. Én setning er derfor justert så den viser tilbake til drømmen.",
+   body:[0,
+    {t:"As a result, every test can start to feel like a step towards or away from that dream.",from:1,why:"Temasetningen nevner allerede drømmestudiet, så setningen viser nå tilbake til det."},
+    2,3,4,5,6]},
+  {t:"Some students study for many hours before a test.",ok:0,
+   fb:"For smalt. Setningen beskriver noe elever gjør, men sier ikke hvorfor de føler press. Setningene om hva karakterene brukes til, ville falle utenfor."},
+  {t:"School is important for young people.",ok:0,
+   fb:"For vagt. Setningen kunne stått i nesten hvilken som helst tekst om skole. Den sier ingenting om karakterer eller press."},
+  {t:"In Norway, grades go from 1 to 6.",ok:0,
+   fb:"En ren faktaopplysning. Den forteller noe som bare er sant, men den kan ikke forklares eller underbygges, slik en påstand kan. Den sier heller ikke hvorfor elever føler press."}],
+ cs:[
+  {t:"All in all, the pressure often comes from the feeling that grades decide what kind of future students will have.",ok:1,
+   fb:"Setningen samler hele avsnittet og fører leseren tilbake til hovedpoenget. Legg også merke til at «All in all» viser at setningen bygger på hele avsnittet, ikke bare på eksempelet rett foran."},
+  {t:"In other words, it is not the grade itself that worries students, but what they think it will mean for their future.",ok:1,
+   fb:"Setningen sier hovedpoenget med nye ord og gir leseren en tydelig forklaring. Legg også merke til at «In other words» varsler at du sier det samme på en ny måte."},
+  {t:"Therefore, it is easy to see why grades can feel so heavy for many students.",ok:1,
+   fb:"Setningen går fra eksempelet tilbake til oppgaven og viser at presset er lett å forstå. Legg også merke til at «Therefore» viser at dette følger av det som er sagt."},
+  {t:"Many schools have a library where students can study.",ok:0,
+   fb:"Ny og uvedkommende informasjon. Biblioteket sier ingenting om hvorfor elever føler press, og avsnittet slutter på en tilfeldig opplysning."},
+  {t:"As a result, schools should stop giving grades.",ok:0,
+   fb:"Ulogisk. Avsnittet forklarer hvorfor elever føler press, men det argumenterer ikke for å fjerne karakterer. «As a result» lover en følge som ikke henger sammen med resten."},
+  {t:"In conclusion, why do students care so much about grades?",ok:0,
+   fb:"Setningen gjentar det retoriske spørsmålet fra den opprinnelige temasetningen, den som ble forkastet, og svarer fortsatt ikke på det. «In conclusion» hører dessuten hjemme i avslutningen av en hel tekst."}]},
+
+{id:"temu",name:"Hvorfor Temu er så populært",short:"Hvorfor Temu er så populært",err:"Ren faktaopplysning",
+ task:"Explain why the online shop Temu has become so popular.",
+ ts0:"Temu is an online shop that was started in 2022.",
+ why0:"Temasetningen er en ren faktaopplysning. Den forteller noe som bare er sant, men den kan ikke forklares eller underbygges, slik en påstand kan. Leseren får vite når Temu startet, men ikke hvorfor nettbutikken har blitt så populær, og det er det oppgaven spør om.",
+ body0:[
+  "Many of the products are sent directly from the factories, so there are fewer companies in between that need to make a profit.",
+  "As a result, things like phone cases, kitchen tools and clothes can cost much less than in a normal shop.",
+  "For young people with little money, this can be very tempting.",
+  "Buying a birthday present is a good example.",
+  "In a shop in town, a small gift may cost more than a student can afford.",
+  "Scrolling through the app, the same student may find something similar for much less money.",
+  "The student can then buy the gift and still have money left for other things."],
+ ts:[
+  {t:"Temu has become popular mainly because it sells products at very low prices.",ok:1,
+   fb:"Setningen svarer direkte på oppgaven med én tydelig grunn: de lave prisene. Resten av avsnittet forklarer hvorfor prisene er så lave, og eksempelet viser hva det betyr for kundene.",
+   body:[0,1,2,3,4,5,6]},
+  {t:"One important reason why Temu has become so popular is that many people want to save money.",ok:1,
+   fb:"Setningen svarer på oppgaven med én tydelig grunn. Legg også merke til at «One important reason» viser at dette er én av flere grunner, og at avsnittet tar for seg denne ene.",
+   body:[
+    {t:"Temu makes this possible because many of its products are sent directly from the factories, with fewer companies in between that need to make a profit.",from:0,why:"Setningen stod alene som en ny påstand. «Temu makes this possible» knytter den til temasetningen."},
+    1,2,3,4,5,6]},
+  {t:"Temu is especially popular among young people because its low prices fit a small budget.",ok:1,
+   fb:"Fungerer, men gjør avsnittet smalere: Nå handler det bare om unge. Setningen som sa det samme, er derfor fjernet.",
+   body:[0,1,
+    {del:1,from:2,why:"Temasetningen sier allerede at de lave prisene passer for unge med lite penger. Setningen ville bare gjentatt den."},
+    3,4,5,6]},
+  {t:"Temu sells phone cases, kitchen tools and clothes.",ok:0,
+   fb:"For smalt. Setningen sier bare hva Temu selger, ikke hvorfor nettbutikken er populær. Setningene om prisene ville falle utenfor."},
+  {t:"Online shopping is very common today.",ok:0,
+   fb:"For vagt. Setningen kunne stått i nesten hvilken som helst tekst om netthandel. Den sier ingenting om Temu, og leseren vet ikke hva avsnittet skal vise."},
+  {t:"Many people are worried about the environment.",ok:0,
+   fb:"Bom på oppgaven. Miljø er et annet tema, og setningen sier ingenting om hvorfor Temu er populært. Resten av avsnittet ville ikke passe til setningen."}],
+ cs:[
+  {t:"In short, the low prices make Temu hard to resist for many customers.",ok:1,
+   fb:"Setningen oppsummerer avsnittet kort og tydelig og fører leseren tilbake til hovedpoenget om prisene. Legg også merke til at «In short» varsler at nå kommer en oppsummering."},
+  {t:"All in all, it is the prices more than anything else that have made Temu so popular.",ok:1,
+   fb:"Setningen samler hele avsnittet og svarer på oppgaven en gang til. Legg også merke til at «All in all» viser at setningen bygger på hele avsnittet, ikke bare på eksempelet rett foran."},
+  {t:"For this reason, many people choose Temu when they want to get a lot for a little money.",ok:1,
+   fb:"Setningen går fra eksempelet tilbake til hovedpoenget og viser hvorfor kundene velger Temu. Legg også merke til at «For this reason» viser at dette følger av det som er sagt."},
+  {t:"Temu has an orange logo.",ok:0,
+   fb:"Ny og uvedkommende informasjon. Fargen på logoen sier ingenting om hvorfor Temu er populært, og avsnittet slutter på en tilfeldig opplysning."},
+  {t:"As a result, all shops in town will soon close.",ok:0,
+   fb:"Overdrevet og ulogisk. Avsnittet forklarer hvorfor Temu er populært, men sier ingenting om fremtiden for butikkene i byen. Påstanden er dessuten altfor sterk."},
+  {t:"In conclusion, Temu is an online shop that was started in 2022.",ok:0,
+   fb:"Setningen gjentar faktaopplysningen fra den opprinnelige temasetningen, den som ble forkastet, og sier fortsatt ikke hvorfor Temu er populært. «In conclusion» hører dessuten hjemme i avslutningen av en hel tekst."}]},
+
+{id:"skoleuniform",name:"Skoleuniform",short:"Skoleuniform: argument for",err:"Ren meningsytring",group:"d",
+ role:"Et argument for skoleuniform",
+ task:"Discuss whether students should wear school uniforms.",
+ ts0:"I think school uniforms are a really good idea.",
+ why0:"Temasetningen er en ren meningsytring. Den sier hva du mener, men ikke hvorfor, og det er nettopp begrunnelsen avsnittet skal handle om. I en drøfting skal hvert argument ha sin egen temasetning, så leseren vet hvilket argument som kommer. «I think» og «really good» gjør dessuten setningen uformell.",
+ body0:[
+  "This is because the clothes people wear can affect how they feel and behave.",
+  "Many adults change into work clothes when they start their working day and take them off when they come home.",
+  "In the same way, a uniform can mark the difference between free time and school time.",
+  "The start of a school day is a good example.",
+  "When students put on their uniform in the morning, they are reminded that it is time to work.",
+  "Arriving at school dressed for the task, they may find it easier to leave their free-time thoughts behind and focus on the first lesson."],
+ ts:[
+  {t:"One argument for school uniforms is that they can help students get into the right mood for learning.",ok:1,
+   fb:"Setningen sier tydelig hvilket argument avsnittet handler om: at uniformen kan hjelpe elevene å komme i arbeidsmodus. Legg også merke til at «One argument for» viser at dette er ett av flere argumenter i drøftingen.",
+   body:[0,1,2,3,4,5]},
+  {t:"A strong reason to have school uniforms is that they can make students feel ready for work.",ok:1,
+   fb:"Setningen gir et tydelig argument for skoleuniform. Avsnittet forklarer hvorfor klærne påvirker oss, og eksempelet viser hvordan det virker på en vanlig skoledag. Legg også merke til at «A strong reason» viser hvilken side avsnittet står på.",
+   body:[0,1,2,3,4,5]},
+  {t:"School uniforms can mark a clear line between free time and school time.",ok:1,
+   fb:"Fungerer, men gjør avsnittet smalere: Nå handler det om skillet mellom fritid og skole. Setningen som sa det samme, er derfor skrevet om.",
+   body:[0,1,
+    {t:"A uniform can work in the same way for students.",from:2,why:"Temasetningen sier allerede at uniformen skiller fritid og skole. Setningen bygger videre og knytter de voksnes arbeidsklær til elevene."},
+    3,4,5]},
+  {t:"In my opinion, all schools should have uniforms.",ok:0,
+   fb:"Dette er konklusjonen på hele drøftingen, ikke temasetningen i ett avsnitt. Den sier ikke hvilket argument avsnittet handler om, og den tar standpunkt før argumentene er lagt frem."},
+  {t:"School uniforms can be uncomfortable and expensive to buy.",ok:0,
+   fb:"Feil side. Dette er et argument mot skoleuniform, men avsnittet argumenterer for. Temasetningen og resten av avsnittet ville trekke i hver sin retning."},
+  {t:"Many adults wear special clothes at work.",ok:0,
+   fb:"For smalt. Setningen plukker ut sammenligningen med de voksne og gjør den til hovedpoeng. Den sier ingenting om skoleuniform, og leseren vet ikke hvilket argument som kommer."}],
+ cs:[
+  {t:"All in all, the effect on students' focus is a strong argument for school uniforms.",ok:1,
+   fb:"Setningen samler avsnittet og gjør det tydelig at dette er ett argument i drøftingen, uten å konkludere for hele teksten. Legg også merke til at «All in all» viser at setningen bygger på hele avsnittet."},
+  {t:"In short, putting on a uniform can help students switch into school mode.",ok:1,
+   fb:"Setningen oppsummerer argumentet kort og tydelig og får frem kjernen i det. Legg også merke til at «In short» varsler at nå kommer en oppsummering."},
+  {t:"For this reason, school uniforms could help students make the most of their lessons.",ok:1,
+   fb:"Setningen fører leseren fra eksempelet tilbake til argumentet og viser hva uniformen kan oppnå. Legg også merke til at «For this reason» viser at dette følger av det som er sagt."},
+  {t:"Many school uniforms are blue or grey.",ok:0,
+   fb:"Ny og uvedkommende informasjon. Fargen på uniformen sier ingenting om argumentet, og avsnittet slutter på en tilfeldig opplysning."},
+  {t:"Therefore, students who do not wear a uniform should be sent home.",ok:0,
+   fb:"Ulogisk og for sterk. Avsnittet handler om konsentrasjon, ikke om straff. Et enkelt argument kan heller ikke bære en så sterk konklusjon."},
+  {t:"In conclusion, I think school uniforms are a really good idea.",ok:0,
+   fb:"Setningen gjentar meningsytringen fra den opprinnelige temasetningen, den som ble forkastet. «In conclusion» hører dessuten hjemme i avslutningen av en hel tekst, ikke i et enkelt avsnitt."}]},
+
+{id:"energidrikk",name:"Energidrikk i kantina",short:"Energidrikk i kantina: argument mot",err:"Overdrevet påstand",group:"d",
+ role:"Et argument mot å selge energidrikk i kantina",
+ task:"Discuss whether school canteens should sell energy drinks.",
+ ts0:"Energy drinks are poison, and anyone who drinks them will get ill.",
+ why0:"Temasetningen er overdrevet. Energidrikk er ikke gift, og ikke alle som drikker det, blir syke. En påstand som er for sterk, er lett å avvise, og den gjør teksten mindre troverdig. Den sier heller ikke hvilket argument avsnittet skal handle om.",
+ body0:[
+  "This is because most energy drinks contain a lot of sugar and caffeine.",
+  "Together, they give the body a quick boost of energy, but the effect soon wears off.",
+  "After a while, many people feel tired and find it difficult to focus.",
+  "The last lessons of the school day are a good example.",
+  "A student who buys an energy drink in the canteen at lunch may feel full of energy in the next lesson.",
+  "Later in the day, however, the energy may be gone, leaving the student tired and unable to follow what the teacher is saying."],
+ ts:[
+  {t:"One argument against selling energy drinks at school is that they can make it harder for students to concentrate.",ok:1,
+   fb:"Setningen sier tydelig hvilket motargument avsnittet handler om: at energidrikk kan gå ut over konsentrasjonen. Legg også merke til at «One argument against» viser at avsnittet står på mot-siden i drøftingen.",
+   body:[0,1,2,3,4,5]},
+  {t:"On the other hand, energy drinks in the canteen may do more harm than good when it comes to learning.",ok:1,
+   fb:"Setningen gir et tydelig motargument og leder rett inn i forklaringen av hvorfor energidrikk kan skade læringen. Legg også merke til at «On the other hand» viser at drøftingen skifter side.",
+   body:[0,1,2,3,4,5]},
+  {t:"Critics argue that the sugar and caffeine in energy drinks can leave students tired during lessons.",ok:1,
+   fb:"Setningen gir et tydelig motargument og sier hva som er problemet: sukker og koffein. Legg også merke til at «Critics argue» viser at dette er et syn avsnittet legger frem, ikke nødvendigvis konklusjonen på hele drøftingen.",
+   body:[
+    {del:1,from:0,why:"Temasetningen nevner allerede sukkeret og koffeinet. Setningen ville bare gjentatt den."},
+    1,
+    {t:"After a while, the energy drops, and it becomes difficult to focus.",from:2,why:"Temasetningen sier allerede at elevene blir trøtte, så ordet er byttet ut her for å unngå gjentakelse."},
+    3,4,5]},
+  {t:"Energy drinks taste good, and many students like them.",ok:0,
+   fb:"Feil side. Dette er et argument for å selge energidrikk, men avsnittet er et motargument. Temasetningen og resten av avsnittet ville trekke i hver sin retning."},
+  {t:"There are many different kinds of drinks.",ok:0,
+   fb:"For vagt. Setningen sier ingenting om energidrikk i kantina, og leseren vet ikke hvilket argument som kommer."},
+  {t:"Some students drink an energy drink with their lunch.",ok:0,
+   fb:"For smalt. Setningen beskriver bare noe elever gjør, og den er en del av eksempelet. Den sier ikke hvorfor energidrikk kan være et problem."}],
+ cs:[
+  {t:"Therefore, selling energy drinks at school could work against the learning that school is meant for.",ok:1,
+   fb:"Setningen fører leseren fra eksempelet tilbake til motargumentet og viser hvorfor det er viktig for skolen. Legg også merke til at «Therefore» viser at dette følger av det som er sagt."},
+  {t:"In short, a drink that gives a quick boost may cost students several lessons of concentration.",ok:1,
+   fb:"Setningen oppsummerer motargumentet kort og tydelig og får frem kontrasten mellom et kort kick og flere timer. Legg også merke til at «In short» varsler at nå kommer en oppsummering."},
+  {t:"For this reason, the effect on concentration is a strong argument against energy drinks in the canteen.",ok:1,
+   fb:"Setningen samler avsnittet og gjør det tydelig at dette er ett argument i drøftingen. Legg også merke til at «For this reason» viser at dette følger av hele resonnementet."},
+  {t:"Many energy drinks come in cans that can be recycled.",ok:0,
+   fb:"Ny og uvedkommende informasjon. Pant og gjenvinning sier ingenting om konsentrasjon, og avsnittet slutter på en tilfeldig opplysning."},
+  {t:"Therefore, students should never be allowed to drink anything sweet.",ok:0,
+   fb:"For sterk konklusjon. Avsnittet handler om energidrikk i kantina, ikke om alt som er søtt. I en drøfting tar du dessuten standpunkt først i avslutningen."},
+  {t:"In conclusion, energy drinks are poison, and anyone who drinks them will get ill.",ok:0,
+   fb:"Setningen gjentar den overdrevne påstanden fra den opprinnelige temasetningen, den som ble forkastet. «In conclusion» hører dessuten hjemme i avslutningen av en hel tekst."}]},
+
+{id:"ki-musikk",name:"Musikk laget av KI",short:"KI-musikk: for og mot",err:"Ensidig",group:"d",
+ role:"Drøfting av ett element (kvaliteten), med både for og mot",
+ task:"Discuss the quality of music made by AI.",
+ ts0:"AI music is just bad and boring.",
+ why0:"Temasetningen er ensidig. Den tar bare med den ene siden av saken, men avsnittet veier både fordeler og ulemper. Leseren blir derfor ført på feil spor: Etter temasetningen venter man bare kritikk, men får også høre hva som er bra. «Just bad and boring» er dessuten uformelt og passer dårlig i en saklig drøfting.",
+ body0:[
+  "On the one hand, AI tools can create a complete song in just a few seconds.",
+  "The songs often follow the patterns of popular music, so they can be catchy and pleasant to listen to.",
+  "On the other hand, a song made by a machine is not based on anything the machine has felt or lived through.",
+  "Many listeners therefore feel that the music lacks a personal story.",
+  "A love song is a good example.",
+  "When a human artist sings about a broken heart, listeners know that the feelings may be real.",
+  "Hearing a similar song made by AI, many people find it harder to be moved, even if it sounds just as good."],
+ ts:[
+  {t:"AI music can sound good and professional, but many listeners feel that something important is missing.",ok:1,
+   fb:"Setningen får frem begge sidene av saken, så leseren vet at avsnittet skal veie for og mot. Legg også merke til at «but» i midten viser hvor setningen skifter side.",
+   body:[0,1,2,3,4,5,6]},
+  {t:"Whether AI music is good depends on whether it is judged by its sound or by the feelings behind it.",ok:1,
+   fb:"Setningen er en tydelig påstand som rommer begge sidene: lyden og følelsene. Avsnittet forklarer først det som er bra med lyden, og så det som mangler.",
+   body:[0,1,2,3,4,5,6]},
+  {t:"Although AI music can sound good, its biggest weakness is that it lacks the personal story behind a song.",ok:1,
+   fb:"Fungerer, men gjør avsnittet smalere: Nå står svakheten i sentrum, og fordelene blir bakgrunn. Avsnittet er justert så det passer.",
+   body:[
+    {t:"It is true that AI tools can create a complete song in just a few seconds.",from:0,why:"«On the one hand» er tatt ut, fordi fordelene nå er bakgrunn. «It is true that» knytter setningen til «Although» i temasetningen."},
+    1,
+    {t:"However, a song made by a machine is not based on anything the machine has felt or lived through.",from:2,why:"«On the other hand» passer ikke når «On the one hand» er borte. «However» markerer skiftet."},
+    {del:1,from:3,why:"Temasetningen sier allerede at den personlige historien mangler. Setningen ville bare gjentatt den."},
+    4,5,6]},
+  {t:"AI music sounds just as good as music made by humans.",ok:0,
+   fb:"Ensidig. Setningen tar bare med fordelen, men avsnittet veier også det som mangler. Leseren blir ført på feil spor."},
+  {t:"Many people listen to music on their phones.",ok:0,
+   fb:"Bom på oppgaven. Hvordan folk hører på musikk, sier ingenting om kvaliteten på musikk laget av KI."},
+  {t:"AI music is a much-discussed topic.",ok:0,
+   fb:"For vagt. Setningen sier at temaet er omdiskutert, men ikke hvorfor. En god temasetning i et avsnitt som veier for og mot, sier hva som står mot hva."}],
+ cs:[
+  {t:"All in all, AI can make music that sounds good, but it is harder for it to make music that means something.",ok:1,
+   fb:"Setningen veier sidene mot hverandre og samler begge i én konklusjon. Legg også merke til at «All in all» viser at setningen bygger på hele avsnittet."},
+  {t:"In short, the quality of AI music depends on whether the listener cares most about the sound or the story behind it.",ok:1,
+   fb:"Setningen veier sidene mot hverandre uten å velge side, og den fører leseren tilbake til hovedpoenget. Legg også merke til at «In short» varsler en oppsummering."},
+  {t:"Therefore, AI music may be good enough in the background, but not always for the moments that matter most.",ok:1,
+   fb:"Setningen veier fordelen mot ulempen og viser når KI-musikk fungerer og når den ikke gjør det. Legg også merke til at «Therefore» viser at dette følger av det som er sagt.",
+   edit:{note:"Ordet stod allerede i avsnittet, så der er det tatt ut.",find:"Many listeners therefore feel",to:"Many listeners feel",why:"Konklusjonen begynner med «Therefore», så det samme ordet er tatt ut her for å unngå gjentakelse."}},
+  {t:"As a result, AI music should be removed from all streaming services.",ok:0,
+   fb:"Ensidig og for sterk. Avsnittet veier både fordeler og ulemper, så den konkluderende setningen kan ikke plutselig velge bare én side."},
+  {t:"Some AI tools can also make pictures and videos.",ok:0,
+   fb:"Ny og uvedkommende informasjon. Bilder og video sier ingenting om kvaliteten på musikken."},
+  {t:"In conclusion, AI music is just bad and boring.",ok:0,
+   fb:"Setningen gjentar den ensidige påstanden fra den opprinnelige temasetningen, den som ble forkastet, og overser fordelene avsnittet har vist. «In conclusion» hører dessuten hjemme i avslutningen av en hel tekst."}]},
+
+{id:"fotball",name:"Gleden ved å være fotballsupporter",short:"Gleden ved å være fotballsupporter",err:"Personlig anekdote",group:"r",
+ task:"Reflect on why being a football fan can bring so much joy.",
+ ts0:"Last Saturday, I went to a football match with my dad, and our team won 2–1.",
+ why0:"Temasetningen er en personlig anekdote. Den forteller hva som skjedde, men ikke hva du tenker om det. I et reflekterende avsnitt kan du gjerne bruke egne opplevelser, men de må føre til en tanke. Her får leseren ikke vite hvorfor det å være supporter kan gi så mye glede.",
+ body0:[
+  "Everyday life gives most people few chances to cheer, shout or celebrate together with others.",
+  "In a football stadium, however, thousands of people can feel the same thing at the same moment.",
+  "For a short time, it does not matter who they are or where they come from.",
+  "A late goal for the home team is a good example.",
+  "When the ball hits the net, people who have never met may jump up and hug each other.",
+  "Celebrating together, they are no longer strangers, but members of the same group."],
+ ts:[
+  {t:"Perhaps the greatest joy of being a football fan comes from sharing strong feelings with other people.",ok:1,
+   fb:"Setningen legger frem en tanke som avsnittet utforsker: at gleden handler om å dele følelser med andre. «Perhaps» gjør setningen undrende uten at den blir vag, og det passer godt i en refleksjon.",
+   body:[
+    {t:"After all, everyday life gives most people few chances to cheer, shout or celebrate together with others.",from:0,why:"«After all» knytter setningen til temasetningen og viser at den begrunner tanken."},
+    1,2,3,4,5]},
+  {t:"One reason why football can bring so much joy may be that it makes people feel that they belong to a group.",ok:1,
+   fb:"Setningen svarer på oppgaven med én mulig grunn, og den er forsiktig formulert («may be»), slik en refleksjon ofte er. Legg også merke til at «One reason» viser at dette er ett av flere mulige poeng.",
+   body:[
+    {t:"This feeling can be hard to find in everyday life, where most people rarely cheer, shout or celebrate together with others.",from:0,why:"«This feeling» knytter setningen til temasetningen, så den bygger videre i stedet for å stå alene."},
+    1,2,3,4,5]},
+  {t:"For many fans, the best moments in football are the ones they share with complete strangers.",ok:1,
+   fb:"Fungerer, men gjør avsnittet smalere: Nå handler det om å dele øyeblikket med fremmede. Den siste setningen er derfor justert så den ikke gjentar temasetningen.",
+   body:[
+    {t:"After all, everyday life gives most people few chances to cheer, shout or celebrate together with others.",from:0,why:"«After all» knytter setningen til temasetningen og viser at den begrunner tanken."},
+    1,2,3,4,
+    {t:"Celebrating together, they feel like members of the same group.",from:5,why:"Temasetningen nevner allerede fremmede, så setningen sier nå bare hva de føler."}]},
+  {t:"Football is the most popular sport in the world.",ok:0,
+   fb:"En ren faktaopplysning. Den sier noe om fotball, men ingenting om hvorfor det gir glede å være supporter. Det er ingen tanke å reflektere over."},
+  {t:"Football fans should not spend so much money on tickets.",ok:0,
+   fb:"Pekefinger i stedet for refleksjon. Setningen gir et råd, men oppgaven ber deg tenke over hvorfor det gir glede å være supporter. Den bommer dessuten på temaet i avsnittet."},
+  {t:"Being a football fan has both good and bad sides.",ok:0,
+   fb:"Drøfter i stedet for å reflektere. Setningen lover fordeler og ulemper, men avsnittet utforsker én tanke om gleden ved å være supporter."}],
+ cs:[
+  {t:"Seen in this light, the joy of football may have less to do with the result than with the people one shares it with.",ok:1,
+   fb:"Setningen viser hvordan avsnittet har gitt et nytt blikk på saken, og den gir leseren en innsikt å ta med seg. Legg også merke til at «Seen in this light» viser at setningen bygger på hele resonnementet."},
+  {t:"In other words, a football match can give people a rare chance to feel strong emotions together.",ok:1,
+   fb:"Setningen sier tanken med nye ord og fører leseren tilbake til hovedpoenget. Legg også merke til at «In other words» varsler at du sier det samme på en ny måte."},
+  {t:"All of this suggests that being a fan is not only about loving a team, but also about belonging somewhere.",ok:1,
+   fb:"Setningen samler avsnittet i en innsikt: Å være supporter handler også om å høre til. Legg også merke til at «All of this» viser tilbake til hele avsnittet, ikke bare til eksempelet rett foran."},
+  {t:"Therefore, everyone should become a football fan.",ok:0,
+   fb:"Pekefinger og for sterk. Avsnittet utforsker hvorfor fotball kan gi glede, men argumenterer ikke for at alle bør bli supportere. En refleksjon ender i en innsikt, ikke i et råd."},
+  {t:"A football match usually lasts for 90 minutes.",ok:0,
+   fb:"Ny og uvedkommende informasjon. Hvor lenge en kamp varer, sier ingenting om gleden ved å være supporter."},
+  {t:"In conclusion, last Saturday I went to a football match with my dad, and our team won 2–1.",ok:0,
+   fb:"Setningen gjentar anekdoten fra den opprinnelige temasetningen, den som ble forkastet, og fører fortsatt ikke til noen tanke. «In conclusion» hører dessuten hjemme i avslutningen av en hel tekst."}]},
+{id:"halloween",name:"Skepsis til Halloween",short:"Skepsis til Halloween",err:"Skråsikker dom",group:"r",
+ task:"Reflect on why some people in Norway are sceptical of celebrating Halloween.",
+ ts0:"People who do not like Halloween are just boring.",
+ why0:"Temasetningen feller en skråsikker dom over andre i stedet for å prøve å forstå dem. I et reflekterende avsnitt skal du undersøke hvorfor noen tenker som de gjør, ikke dømme dem. Påstanden kan heller ikke underbygges, og «just boring» er uformelt.",
+ body0:[
+  "Many Norwegians grew up with other traditions, such as celebrating New Year's Eve or going ‘julebukk’.",
+  "This Norwegian word is hard to translate, but it describes a custom where children dress up as little Santas and go from door to door singing Christmas songs.",
+  "These traditions are connected to memories of family and of growing up.",
+  "Halloween, on the other hand, is a newer custom in Norway, and much of it is inspired by American films and TV series.",
+  "A child in a costume knocking on the door is a good example.",
+  "For an older person who never went trick-or-treating, this may feel strange rather than fun.",
+  "Not sharing any memories of the custom, they may see it mostly as something shops use to sell sweets and costumes."],
+ ts:[
+  {t:"Perhaps some people are sceptical of Halloween because it does not feel like a Norwegian tradition.",ok:1,
+   fb:"Setningen legger frem en tanke som avsnittet utforsker: at Halloween ikke føles som en norsk tradisjon. «Perhaps» gjør setningen undrende uten at den blir vag, og det passer godt i en refleksjon.",
+   body:[0,1,2,3,4,5,6]},
+  {t:"One reason why some people are sceptical of Halloween may be that they have no childhood memories connected to it.",ok:1,
+   fb:"Setningen svarer på oppgaven med én mulig grunn, og den er forsiktig formulert («may be»), slik en refleksjon ofte er. Legg også merke til at «One reason» viser at dette er ett av flere mulige poeng.",
+   body:[0,1,2,3,4,5,
+    {t:"Without such memories, they may see it mostly as something shops use to sell sweets and costumes.",from:6,why:"Temasetningen sier allerede at minnene mangler. Setningen bygger videre og viser hva det kan føre til."}]},
+  {t:"For many older people, Halloween may feel more like an imported custom than a real tradition.",ok:1,
+   fb:"Fungerer, men gjør avsnittet smalere: Nå handler det mest om eldre mennesker. Avsnittet passer fortsatt, siden eksempelet handler om en eldre person.",
+   body:[0,1,2,3,4,5,6]},
+  {t:"Halloween is celebrated on 31 October.",ok:0,
+   fb:"En ren faktaopplysning. Den forteller når Halloween feires, men ikke hvorfor noen er skeptiske. Det er ingen tanke å reflektere over."},
+  {t:"Halloween has both advantages and disadvantages.",ok:0,
+   fb:"Drøfter i stedet for å reflektere. Setningen lover fordeler og ulemper, men avsnittet utforsker én tanke om hvorfor noen er skeptiske."},
+  {t:"Older people should learn to enjoy Halloween.",ok:0,
+   fb:"Pekefinger i stedet for refleksjon. Setningen gir et råd, men oppgaven ber deg tenke over hvorfor noen er skeptiske. En refleksjon prøver å forstå, ikke å formane."}],
+ cs:[
+  {t:"Seen in this light, the scepticism may have less to do with Halloween itself than with the lack of shared memories connected to it.",ok:1,
+   fb:"Setningen viser hvordan avsnittet har gitt et nytt blikk på saken, og den gir leseren en innsikt. Legg også merke til at «Seen in this light» viser at setningen bygger på hele resonnementet."},
+  {t:"In other words, a new custom may need time before it feels like it belongs.",ok:1,
+   fb:"Setningen sier tanken med nye ord og løfter den til noe mer generelt om tradisjoner. Legg også merke til at «In other words» varsler at du sier det samme på en ny måte."},
+  {t:"All of this suggests that new traditions are often met with doubt simply because they are new.",ok:1,
+   fb:"Setningen samler avsnittet i en innsikt om nye tradisjoner. Legg også merke til at «All of this» viser tilbake til hele avsnittet, ikke bare til eksempelet rett foran."},
+  {t:"Therefore, Halloween should be banned in Norway.",ok:0,
+   fb:"Skråsikker og ulogisk. Avsnittet prøver å forstå skepsisen, men argumenterer ikke for et forbud. En refleksjon ender i en innsikt, ikke i et krav."},
+  {t:"Pumpkins can also be used to make soup.",ok:0,
+   fb:"Ny og uvedkommende informasjon. Gresskarsuppe sier ingenting om hvorfor noen er skeptiske til Halloween."},
+  {t:"In conclusion, people who do not like Halloween are just boring.",ok:0,
+   fb:"Setningen gjentar den skråsikre dommen fra den opprinnelige temasetningen, den som ble forkastet. «In conclusion» hører dessuten hjemme i avslutningen av en hel tekst."}]},
+
+{id:"alt-var-bedre",name:"Alt var bedre før",short:"Alt var bedre før",err:"Ordtak som temasetning",group:"r",
+ task:"Reflect on why many adults feel that things were better in the past.",
+ ts0:"As the saying goes, you do not know what you have until it is gone.",
+ why0:"Temasetningen er et ordtak. Det kan virke som en fin start, men det sier bare noe generelt, ikke hvorfor voksne synes alt var bedre før. Et ordtak er dessuten en klisjé, altså et uttrykk som er brukt så mye at det ikke lenger sier leseren noe nytt. Leseren vet derfor ikke hvilken tanke avsnittet skal utforske.",
+ body0:[
+  "When they think back on their younger years, they usually remember the summer holidays and the fun with friends.",
+  "The boring days, the worries and the problems are much easier to forget.",
+  "As a result, the past can seem brighter than it really was.",
+  "Stories about childhood are a good example.",
+  "An adult may describe how children used to play outside all day without phones.",
+  "Remembering the fun, they may forget that they were also bored, cold or lonely at times."],
+ ts:[
+  {t:"Perhaps adults often feel that things were better before because memory tends to keep the good moments and lose the bad ones.",ok:1,
+   fb:"Setningen legger frem en tanke som avsnittet utforsker: at hukommelsen tar vare på det gode og glemmer det vonde. «Perhaps» gjør setningen undrende uten at den blir vag.",
+   body:[0,1,2,3,4,5]},
+  {t:"One reason why many adults say that everything was better before may be that they remember the good times more clearly than the bad.",ok:1,
+   fb:"Setningen svarer på oppgaven med én mulig grunn, og den er forsiktig formulert («may be»). Legg også merke til at «One reason» viser at dette er ett av flere mulige poeng.",
+   body:[
+    {del:1,from:0,why:"Temasetningen sier allerede at de gode tidene huskes best. Setningen ville bare gjentatt den."},
+    1,2,3,4,5]},
+  {t:"Perhaps adults mainly remember the fun parts of their own childhood.",ok:1,
+   fb:"Fungerer, men gjør avsnittet smalere: Nå handler det bare om barndommen. Den første setningen etter temasetningen er derfor justert så den ikke gjentar den.",
+   body:[
+    {t:"When they think back, the summer holidays and the time with friends are often what comes to mind first.",from:0,why:"Temasetningen sier allerede at de voksne husker det morsomme. Setningen bygger videre og viser hva de husker."},
+    1,2,3,4,5]},
+  {t:"Adults should stop complaining about young people.",ok:0,
+   fb:"Pekefinger og skråsikker dom. Setningen gir et råd i stedet for å prøve å forstå hvorfor voksne tenker som de gjør. Den handler dessuten om unge, ikke om fortiden."},
+  {t:"In the past, there were no smartphones.",ok:0,
+   fb:"En ren faktaopplysning, og for smal. Den sier noe om fortiden, men ikke hvorfor voksne synes den var bedre. Det er ingen tanke å reflektere over."},
+  {t:"Life today has both good and bad sides compared with the past.",ok:0,
+   fb:"Drøfter i stedet for å reflektere. Setningen lover en sammenligning av fordeler og ulemper, men avsnittet utforsker én tanke om hvordan hukommelsen virker."}],
+ cs:[
+  {t:"Seen in this light, the feeling that everything was better before may say more about how memory works than about the past itself.",ok:1,
+   fb:"Setningen viser hvordan avsnittet har gitt et nytt blikk på saken, og den gir leseren en innsikt. Legg også merke til at «Seen in this light» viser at setningen bygger på hele resonnementet."},
+  {t:"In other words, the ‘good old days’ may partly be a picture that memory has painted.",ok:1,
+   fb:"Setningen sier tanken med nye ord og bruker et treffende bilde. Legg også merke til at «In other words» varsler at du sier det samme på en ny måte."},
+  {t:"All of this suggests that the past often looks better simply because the bad parts have faded.",ok:1,
+   fb:"Setningen samler avsnittet i én innsikt. Legg også merke til at «All of this» viser tilbake til hele avsnittet, ikke bare til eksempelet rett foran."},
+  {t:"Therefore, young people should never listen to adults.",ok:0,
+   fb:"Skråsikker og ulogisk. Avsnittet prøver å forstå hvorfor voksne tenker som de gjør, men sier ikke at de tar feil om alt. En refleksjon ender i en innsikt, ikke i et råd."},
+  {t:"The first smartphones came out many years ago.",ok:0,
+   fb:"Ny og uvedkommende informasjon. Når smarttelefonene kom, sier ingenting om hvorfor fortiden virker bedre."},
+  {t:"In conclusion, you do not know what you have until it is gone.",ok:0,
+   fb:"Setningen gjentar ordtaket fra den opprinnelige temasetningen, den som ble forkastet, og sier fortsatt ikke hvilken tanke avsnittet handler om. «In conclusion» hører dessuten hjemme i avslutningen av en hel tekst."}]}
+];
+
+P.forEach((p,i)=>{p.title=`Avsnitt ${i+1}: ${p.name}`;});
+{const seen=new Set();P.forEach(p=>{if(!p.id||seen.has(p.id))console.error("Mangler eller dobbel id:",p.id);seen.add(p.id);});}
+const SECTIONS=[["Forklarende avsnitt",x=>!x.group],["Drøftende avsnitt",x=>x.group==="d"],["Reflekterende avsnitt",x=>x.group==="r"]];
+const L="ABCDEFGH";
+const shuf=n=>{const a=[...Array(n).keys()];for(let i=n-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let saved={},st=null,confirming=false;
+
+/* Valgene lagres i øktlageret: De varer så lenge fanen er åpen, også om siden lastes inn på nytt. */
+const STORE="indre-struktur:"+location.pathname;
+function persist(){
+  try{
+    const o={};Object.keys(saved).forEach(i=>{const x=saved[i];if(x&&P[i])o[P[i].id]={...x,p:undefined,flash:false};});
+    sessionStorage.setItem(STORE,JSON.stringify(o));
+  }catch(e){}
+}
+function restore(){
+  try{
+    const o=JSON.parse(sessionStorage.getItem(STORE)||"{}");
+    P.forEach((p,i)=>{const x=o[p.id];
+      if(x&&Array.isArray(x.tsOrd)&&x.tsOrd.length===p.ts.length&&Array.isArray(x.csOrd)&&x.csOrd.length===p.cs.length&&(x.ts==null||p.ts[x.ts])&&(x.cs==null||p.cs[x.cs]))
+        saved[i]={...x,p:i,flash:false,tried:x.tried||[]};});
+  }catch(e){}
+}
+function fresh(i){return {p:i,step:0,ts:null,cs:null,tried:[],flash:false,tsOrd:shuf(P[i].ts.length),csOrd:shuf(P[i].cs.length)};}
+function bodyOf(pi,tsI,csI,withCs){
+  const p=P[pi],ts=p.ts[tsI];
+  let b=(ts&&ts.ok?ts.body:p.body0.map((_,i)=>i)).map(x=>typeof x==="number"?{t:p.body0[x],same:1}:{...x});
+  const cs=p.cs[csI];
+  if(withCs&&cs&&cs.ok&&cs.edit){
+    b=b.map(s=>s.t&&s.t.includes(cs.edit.find)?{...s,t:s.t.replace(cs.edit.find,cs.edit.to),csEdit:cs.edit.why,prev:s.t,same:0}:s);
+  }
+  return b;
+}
+const body=()=>bodyOf(st.p,st.ts,st.cs,st.step>0);
+const isDone=i=>{const x=saved[i];return !!(x&&x.step>=1&&x.ts!=null&&x.cs!=null&&P[i].ts[x.ts].ok&&P[i].cs[x.cs].ok);};
+const isStarted=i=>{const x=saved[i];return !!(x&&(x.ts!=null||x.step>0));};
+const legend=`<div class="legend"><span><em class="sw ts">tekst</em>Temasetning</span><span><em class="sw cs">tekst</em>Konkluderende setning</span><span><em class="sw chg">tekst</em>Endret for å passe</span><span><em class="sw bad">tekst</em>Fungerer ikke</span></div>`;
+
+/* ---------- Meny ---------- */
+function renderMenu(){
+  document.title="Å bygge opp avsnitt 1";
+  const anyStarted=P.some((_,i)=>isStarted(i));
+  $("app").innerHTML=`
+  <button class="protip" id="protip" aria-haspopup="dialog" aria-controls="tipdlg"><svg viewBox="0 0 32 32" aria-hidden="true"><circle class="halo" cx="16" cy="13" r="12" fill="#ffe76a"/><path class="bulb" d="M16 4a8 8 0 0 0-4.6 14.5c.8.6 1.3 1.5 1.3 2.5V22h6.6v-1c0-1 .5-1.9 1.3-2.5A8 8 0 0 0 16 4z" fill="#ffd43b" stroke="#1b1b1d" stroke-width="1.6" stroke-linejoin="round"/><path d="M12.7 24.5h6.6M13.5 27.5h5" stroke="#1b1b1d" stroke-width="1.6" stroke-linecap="round"/><path d="M14 13.5l2 2 2-2" fill="none" stroke="#1b1b1d" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/><path class="spark s1" d="M27 3l.8 2.2L30 6l-2.2.8L27 9l-.8-2.2L24 6l2.2-.8z" fill="#ff8fb3"/><path class="spark s2" d="M4.5 6l.6 1.6 1.6.6-1.6.6-.6 1.6-.6-1.6-1.6-.6 1.6-.6z" fill="#8fd8ff"/><path class="spark s3" d="M28 16l.6 1.5 1.5.6-1.5.6-.6 1.5-.6-1.5-1.5-.6 1.5-.6z" fill="#ffb347"/></svg><span>Pro tip</span></button>
+  <h1 class="menuh">Å bygge opp avsnitt 1</h1>
+  <p class="intro" style="margin-bottom:10px">Hvert avsnitt i denne oppgaven er tenkt som et utdrag fra en lengre tekst med flere avsnitt.</p>
+  <p class="intro">Et godt avsnitt handler om én hovedidé. To setninger hjelper leseren å få øye på den: <strong>temasetningen</strong> i begynnelsen og <strong>den konkluderende setningen</strong> til slutt.</p>
+  <div class="explain">
+    <section class="ex">
+      <h3><span class="mk ts">Temasetningen</span></h3>
+      <p>Den første setningen i avsnittet. Den sier <strong>hovedpoenget</strong>, altså det avsnittet skal vise.</p>
+      <ul>
+        <li>Den er en påstand som svarer på oppgaven.</li>
+        <li>Den passer til hele avsnittet, ikke for smal og ikke for vag.</li>
+        <li>Resten av avsnittet forklarer den og gir eksempler.</li>
+      </ul>
+      <p class="sample"><small>Eksempel</small>Getting enough sleep can help students do better at school.</p>
+    </section>
+    <section class="ex">
+      <h3><span class="mk cs">Den konkluderende setningen</span></h3>
+      <p>Den siste setningen i avsnittet. Den <strong>fører leseren tilbake til hovedpoenget</strong>.</p>
+      <ul>
+        <li>Den begynner gjerne med et bindeord: <em>Therefore, All in all, In short, In other words</em>.</li>
+        <li>Den kommer ikke med ny informasjon.</li>
+        <li>Den sier poenget på en ny måte, ikke med de samme ordene som temasetningen.</li>
+      </ul>
+      <p class="sample"><small>Eksempel</small>In other words, a good night's sleep is an important part of learning.</p>
+    </section>
+  </div>
+  <h2>Slik er et avsnitt bygd opp</h2>
+  <ol class="flow" aria-label="Oppbygning av et avsnitt">
+    <li class="a">Temasetning</li><li class="arr" aria-hidden="true">→</li>
+    <li>Forklaring</li><li class="arr" aria-hidden="true">→</li>
+    <li>Eksempel</li><li class="arr" aria-hidden="true">→</li>
+    <li>Forklaring av eksempelet</li><li class="arr" aria-hidden="true">→</li>
+    <li class="c">Konkluderende setning</li>
+  </ol>
+  <h2>Slik gjør du</h2>
+  <ol class="how">
+    <li>Velg et avsnitt nedenfor. Oppgaveteksten står rett over avsnittet.</li>
+    <li>Les oppgaveteksten og avsnittet. Temasetningen er svak, og den konkluderende setningen mangler.</li>
+    <li>Velg en bedre temasetning. Avsnittet skrives om så det passer, og du ser hva som ble endret.</li>
+    <li>Velg en konkluderende setning som fører leseren tilbake til hovedpoenget.</li>
+  </ol>
+  <h2>Forklarende avsnitt</h2>
+  <p class="sec">Et forklarende avsnitt forklarer hvorfor noe er slik, eller hvordan noe henger sammen. Hvert avsnitt har sin egen oppgave og ett hovedpoeng.</p>
+  ${cards(x=>!x.group)}
+  <h2>Drøftende avsnitt</h2>
+  <section class="ex dex">
+    <p>I en drøfting ser du på en sak fra flere sider. Et avsnitt i en drøfting kan for eksempel være</p>
+    <ul>
+      <li><strong>et argument for</strong>, for eksempel «One argument for … is that …»,</li>
+      <li><strong>et argument mot</strong>, for eksempel «One argument against …» eller «On the other hand, …»,</li>
+      <li><strong>for og mot i samme avsnitt</strong>, der du veier fordeler og ulemper ved én ting.</li>
+    </ul>
+    <p>Temasetningen må vise hvilket argument som kommer. Den konkluderende setningen fører tilbake til argumentet. I et avsnitt med både for og mot skal den også veie, ikke plutselig velge side. Din egen mening hører hjemme i avslutningen av teksten.</p>
+  </section>
+  <p class="sec">Hvert avsnitt har sin egen oppgave.</p>
+  ${cards(x=>x.group==="d")}
+  <h2>Reflekterende avsnitt</h2>
+  <section class="ex dex">
+    <p>Å reflektere er å tenke over hva noe betyr, og hvorfor det er slik. Du veier ikke argumenter for og mot, men undersøker en tanke. Du kan gjerne bruke eksempler fra hverdagen, men teksten skal fortsatt være saklig.</p>
+    <ul>
+      <li><strong>Temasetningen</strong> legger frem en tanke, gjerne forsiktig: «Perhaps …» eller «One reason … may be …».</li>
+      <li><strong>Eksempelet</strong> må føre til en tanke, ikke bare fortelle hva som skjedde.</li>
+      <li><strong>Den konkluderende setningen</strong> fører tilbake til tanken og gir leseren en innsikt, ikke et råd.</li>
+    </ul>
+  </section>
+  ${cards(x=>x.group==="r")}
+  <div class="menufoot" id="resetbox">${anyStarted?resetHtml("Nullstill alle avsnitt","Slette alle valg i alle avsnittene?"):""}</div>
+  <dialog class="tipdlg" id="tipdlg" aria-labelledby="tiptitle">
+    <div class="in">
+      <button class="x tipclose" aria-label="Lukk">✕</button>
+      <h2 id="tiptitle"><svg viewBox="0 0 32 32" aria-hidden="true"><circle class="halo" opacity=".6" cx="16" cy="13" r="12" fill="#ffe76a"/><path class="bulb" d="M16 4a8 8 0 0 0-4.6 14.5c.8.6 1.3 1.5 1.3 2.5V22h6.6v-1c0-1 .5-1.9 1.3-2.5A8 8 0 0 0 16 4z" fill="#ffd43b" stroke="#1b1b1d" stroke-width="1.6" stroke-linejoin="round"/><path d="M12.7 24.5h6.6M13.5 27.5h5" stroke="#1b1b1d" stroke-width="1.6" stroke-linecap="round"/><path d="M14 13.5l2 2 2-2" fill="none" stroke="#1b1b1d" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/><path class="spark s1" d="M27 3l.8 2.2L30 6l-2.2.8L27 9l-.8-2.2L24 6l2.2-.8z" fill="#ff8fb3"/><path class="spark s2" d="M4.5 6l.6 1.6 1.6.6-1.6.6-.6 1.6-.6-1.6-1.6-.6 1.6-.6z" fill="#8fd8ff"/><path class="spark s3" d="M28 16l.6 1.5 1.5.6-1.5.6-.6 1.5-.6-1.5-1.5-.6 1.5-.6z" fill="#ffb347"/></svg>Pro tip</h2>
+      <ul>
+        <li><strong>Utforsk både de gode og de dårlige alternativene.</strong> Kommentarene til de dårlige valgene forklarer typiske feil, og de lærer deg minst like mye som de gode. Prøv også flere av de gode, for avsnittet skrives om på ulike måter.</li>
+        <li><strong>Jobb gjerne sammen med en venn.</strong> Diskuter hvilke alternativer dere mener er de aller beste, og hvorfor. Begrunn valgene for hverandre før dere sjekker svaret.</li>
+      </ul>
+      <button class="btn tipclose">Lukk</button>
+    </div>
+  </dialog>`;
+  const dlg=$("tipdlg");
+  dlg.addEventListener("click",e=>{if(e.target===dlg)closeTip();});
+}
+function cards(f){
+  return `<ul class="cards">${P.map((p,i)=>[p,i]).filter(([p])=>f(p)).map(([p,i])=>{
+    const d=isDone(i),s=isStarted(i);
+    return `<li><a class="card" href="#${p.id}"><span class="num">Avsnitt ${i+1}</span><span class="nm">${esc(p.short)}</span><span class="tq">${esc(p.task)}</span>${p.role?`<span class="role">${esc(p.role)}</span>`:""}<span class="stat ${d?"done":s?"go":""}">${d?"✓ Ferdig":s?"Påbegynt":"Ikke påbegynt"}</span></a></li>`;}).join("")}</ul>`;
+}
+function resetHtml(label,q){
+  return confirming?`<span class="confirm">${q}</span><button class="reset yes" id="resetyes">Ja, nullstill</button><button class="reset" id="resetno">Avbryt</button>`
+   :`<button class="reset" id="resetask">${label}</button>`;
+}
+
+/* ---------- Avsnitt ---------- */
+function renderTaskShell(){
+  const p=P[st.p];
+  document.title=p.short+" – å bygge opp avsnitt 1";
+  $("app").innerHTML=`
+  <a class="home" href="#">← Til menyen</a>
+  <h1>Å bygge opp avsnitt 1</h1>
+  <p class="lead">Velg den beste temasetningen. Avsnittet skrives om så det passer, og så mye som mulig av den opprinnelige teksten beholdes. Etterpå velger du en konkluderende setning som fører leseren tilbake til hovedpoenget.</p>
+  <div class="bar">
+    <label class="pickl"><span>Gå gjennom avsnittene, ett om gangen:</span><select id="pick" aria-describedby="pickhelp">${SECTIONS.map(([lab,f])=>`<optgroup label="${lab}">${P.map((x,i)=>[x,i]).filter(([x])=>f(x)).map(([x,i])=>`<option value="${i}" ${i===st.p?"selected":""}>${esc(x.title)}${isDone(i)?" ✓":""}</option>`).join("")}</optgroup>`).join("")}</select><small id="pickhelp">Hvert avsnitt står alene og har sin egen oppgavetekst.</small></label>
+    <div class="right"><div class="steps" id="steps"></div><div class="right" id="resetbox"></div></div>
+  </div>
+  <div class="assign"><span>Oppgavetekst</span><p lang="en">${esc(p.task)}</p>${p.role?`<span class="arole">Dette avsnittet: ${esc(p.role.charAt(0).toLowerCase()+p.role.slice(1))}</span>`:""}</div>
+  <div class="paper" id="paper"></div>
+  <div id="work"></div>`;
+}
+function renderPaper(){
+  const p=P[st.p],ts=p.ts[st.ts],cs=p.cs[st.cs];
+  let h=`<p class="ptitle">${esc(p.title)}</p><p class="para" lang="en">`;
+  if(st.step===0&&ts==null) h+=`<span class="s ts orig">${esc(p.ts0)}</span> `;
+  else h+=`<span class="s ts ${ts.ok?"":"bad"}${st.flash?" pop":""}">${esc(ts.t)}</span> `;
+  h+=body().filter(s=>!s.del).map(s=>`<span class="s${s.same?"":" chg"}">${esc(s.t)}</span>`).join(" ");
+  if(st.step===0) h+=` <span class="slot" lang="nb">konkluderende setning mangler</span>`;
+  else if(cs==null) h+=` <span class="slot" lang="nb">velg konkluderende setning nedenfor</span>`;
+  else h+=` <span class="s cs ${cs.ok?"":"bad"}">${esc(cs.t)}</span>`;
+  h+=`</p>`+legend;
+  $("paper").innerHTML=h;
+}
+function changeList(){
+  const p=P[st.p],items=body().filter(s=>!s.same).map(s=>{
+    let old="";
+    if(s.csEdit) old=`<del>${esc(s.prev)}</del>`;
+    else if(s.del) return `<li><del lang="en">${esc(p.body0[s.from])}</del><ins>(fjernet)</ins><small>${esc(s.why)}</small></li>`;
+    else old=[].concat(s.from).map(i=>`<del>${esc(p.body0[i])}</del>`).join(" ");
+    return `<li><span lang="en">${old}<ins>${esc(s.t)}</ins></span><small>${esc(s.csEdit||s.why)}</small></li>`;
+  });
+  if(!items.length) return "";
+  return `<details class="changes" open><summary>Hva ble endret i avsnittet? (${items.length})</summary><ol>${items.join("")}</ol></details>`;
+}
+function opts(list,sel,key,ord){
+  return `<ul class="opts" lang="en">${ord.map((i,n)=>[list[i],i,n]).map(([o,i,n])=>`<li><button class="opt ${sel===i?(o.ok?"g":"b"):""}${st.tried.includes(key+i)&&sel!==i?" tried":""}" data-k="${L[n]}" data-i="${i}" aria-pressed="${sel===i}">${esc(o.t)}</button></li>`).join("")}</ul>`;
+}
+const fb=o=>{if(!o)return "";let t=o.fb;if(o.ok&&o.edit&&body().some(s=>s.csEdit))t+=" "+o.edit.note;return `<div class="fb ${o.ok?"g":"b"}" role="status"><b>Lærerens kommentar til ditt valg</b><p><strong>${o.ok?"Bra valg!":"Ikke helt."}</strong> ${esc(t)}</p></div>`;};
+const nextBtn=()=>st.p<P.length-1?`<button class="btn" id="nextp">Neste avsnitt</button>`:"";
+const menuBtn=`<a class="btn ghost" href="#">Til menyen</a>`;
+function renderTask(){
+  const p=P[st.p];
+  $("steps").innerHTML=["1 Temasetning","2 Konkluderende setning"].map((s,i)=>`<span class="step ${i===st.step?"on":i<st.step?"done":""}">${s}</span>`).join("");
+  $("resetbox").innerHTML=resetHtml("Nullstill avsnitt","Slette alle valg i dette avsnittet?");
+  renderPaper();
+  let h="";
+  if(st.step===0){
+    const o=p.ts[st.ts];
+    h=`<p class="task">Velg en bedre temasetning</p><div class="pen"><b>Lærerens kommentar til originalen</b><q class="origq" lang="en">${esc(p.ts0)}</q><p>${esc(p.why0)}</p></div>${fb(o)}<p class="hint">Hvilken av setningene nedenfor får best frem hovedpoenget i avsnittet og svarer på oppgaven?</p>${opts(p.ts,st.ts,"t",st.tsOrd)}${o&&o.ok?changeList():""}
+    <div class="acts"><button class="btn" id="next" ${o&&o.ok?"":"disabled"}>Videre til konkluderende setning</button></div>`;
+  }else if(st.step===1){
+    const o=p.cs[st.cs];
+    h=`<p class="task">Velg konkluderende setning</p>${fb(o)}<p class="hint">Avsnittet slutter nå på et eksempel. Hvilken setning fører leseren tilbake til hovedpoenget i temasetningen?</p>${opts(p.cs,st.cs,"c",st.csOrd)}${changeList()}
+    <div class="acts"><button class="btn ghost" id="back">Tilbake til temasetning</button><button class="btn" id="next" ${o&&o.ok?"":"disabled"}>Se ferdig avsnitt</button></div>`;
+  }else{
+    h=`<p class="task">Ferdig avsnitt</p><p class="hint">Sammenlign med originalen: Temasetningen sier nå hva avsnittet skal vise, og den konkluderende setningen fører leseren tilbake dit.</p>${changeList()}
+    <div class="acts"><button class="btn ghost" id="redo">Prøv andre valg</button>${nextBtn()}${menuBtn}</div>`;
+  }
+  $("work").innerHTML=h;
+  st.flash=false;
+  persist();
+}
+
+/* ---------- Navigasjon ---------- */
+function route(hash){
+  confirming=false;
+  const raw=typeof hash==="string"?hash:location.hash;
+  const h=decodeURIComponent(raw.replace(/^#/,"")),m=h.match(/^avsnitt-(\d+)$/);
+  const i=m?+m[1]-1:P.findIndex(p=>p.id===h);
+  if(i>=0&&i<P.length){
+    if(!saved[i]) saved[i]=fresh(i);
+    st=saved[i];st.flash=false;
+    renderTaskShell();renderTask();
+  }else{st=null;renderMenu();}
+  window.scrollTo(0,0);
+}
+/* Navigasjon går via skript, så lenkene virker også i en innebygd ramme (forhåndsvisning). */
+function nav(h){
+  try{ if(location.hash!==h) history.pushState(null,"",h||location.pathname+location.search); }catch(e){}
+  route(h);
+}
+const goTo=i=>nav("#"+P[i].id);
+document.addEventListener("click",e=>{
+  const a=e.target.closest('a[href^="#"]');if(!a||e.ctrlKey||e.metaKey||e.shiftKey)return;
+  e.preventDefault();const h=a.getAttribute("href");nav(h==="#"?"":h);
+});
+$("app").addEventListener("change",e=>{if(e.target.id==="pick")goTo(+e.target.value);});
+function openTip(){const d=$("tipdlg");if(!d)return;try{d.showModal();}catch(e){d.setAttribute("open","");}const x=d.querySelector(".x");if(x)x.focus();}
+function closeTip(){const d=$("tipdlg");if(!d)return;try{d.close();}catch(e){d.removeAttribute("open");}const p=$("protip");if(p)p.focus();}
+$("app").addEventListener("click",e=>{
+  const b=e.target.closest("button");if(!b||b.disabled)return;
+  if(b.id==="protip"){openTip();return;}
+  if(b.classList.contains("tipclose")){closeTip();return;}
+  if(b.id==="resetask"){confirming=true;}
+  else if(b.id==="resetno"){confirming=false;}
+  else if(b.id==="resetyes"){
+    confirming=false;
+    if(st){saved[st.p]=fresh(st.p);st=saved[st.p];renderTaskShell();renderTask();window.scrollTo({top:0,behavior:"smooth"});return;}
+    saved={};persist();renderMenu();return;
+  }
+  if(["resetask","resetno"].includes(b.id)){
+    $("resetbox").innerHTML=st?resetHtml("Nullstill avsnitt","Slette alle valg i dette avsnittet?"):resetHtml("Nullstill alle avsnitt","Slette alle valg i alle avsnittene?");
+    return;
+  }
+  if(!st)return;
+  if(b.dataset.i!=null){
+    const i=+b.dataset.i;
+    if(st.step===0){st.ts=i;st.cs=null;st.flash=true;st.tried.push("t"+i);}
+    else{st.cs=i;st.tried.push("c"+i);}
+    renderTask();return;
+  }
+  if(b.id==="next"){st.step++;if(st.step===1)st.csOrd=shuf(P[st.p].cs.length);renderTask();$("paper").scrollIntoView({behavior:"smooth",block:"start"});}
+  else if(b.id==="back"){st.step=0;st.cs=null;st.tsOrd=shuf(P[st.p].ts.length);renderTask();}
+  else if(b.id==="redo"){saved[st.p]=fresh(st.p);st=saved[st.p];renderTask();window.scrollTo({top:0,behavior:"smooth"});}
+  else if(b.id==="nextp"){goTo(st.p+1);}
+});
+window.addEventListener("hashchange",()=>route());
+window.addEventListener("popstate",()=>route());
+restore();
+route();
+}
+</script>
+</body>
+</html>
