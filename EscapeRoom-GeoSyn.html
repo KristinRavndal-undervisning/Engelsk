@@ -6,7 +6,7 @@
 <title>Escape room</title>
 <!--
   =====================================================================
-  ESCAPE ROOM  ·  MOTORVERSJON 4.0 (2026-12-14)
+  ESCAPE ROOM  ·  MOTORVERSJON 4.1 (2026-12-14)
   ---------------------------------------------------------------------
   Filen har tre deler:
     DEL 1  INNHOLD OG INNSTILLINGER  ← her redigerer du (rett nedenfor)
@@ -1108,15 +1108,6 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: var(--bakgru
 .etikett.info::before { content: "📜 "; }
 
 /* Pilknapper for nettbrett */
-#dpad { position: absolute; left: 16px; bottom: 16px; display: grid; grid-template-columns: repeat(3, 64px); grid-template-rows: repeat(2, 64px); gap: 6px; user-select: none; -webkit-user-select: none; touch-action: none; }
-#dpad button { width: 64px; height: 64px; border-radius: 14px; border: none; background: rgba(20,24,36,.7); color: #fff; font-size: 28px; touch-action: none; }
-#dpad button:active, #dpad button.aktiv { background: var(--aksent); }
-#dpad .opp { grid-column: 2; grid-row: 1; }
-#dpad .venstre { grid-column: 1; grid-row: 2; }
-#dpad .ned { grid-column: 2; grid-row: 2; }
-#dpad .hoyre { grid-column: 3; grid-row: 2; }
-#handling { position: absolute; right: 16px; bottom: 16px; width: 92px; height: 92px; border-radius: 50%; border: none; background: var(--aksent); color: #fff; font-size: 18px; font-weight: 800; box-shadow: 0 4px 14px rgba(0,0,0,.35); }
-#handling:disabled { opacity: .35; }
 
 /* ---------- Paneler (oppgaver, meldinger) ---------- */
 #overlegg { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; background: rgba(10, 12, 20, .55); padding: 16px; z-index: 10; }
@@ -1244,7 +1235,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: var(--bakgru
 <div id="spill"></div>
 <script type="module">
 /* =====================================================================
-   DEL 3 · SPILLMOTOR (motorversjon 4.0) – ikke endre
+   DEL 3 · SPILLMOTOR (motorversjon 4.1) – ikke endre
    ===================================================================== */
 const VERSJON_THREE = "0.187.0";
 const kilder = [
@@ -1260,7 +1251,7 @@ if (!THREE_LIB) {
 } else {
 window.THREE = THREE_LIB;
 /* =====================================================================
-   ESCAPE ROOM – MOTOR   ·   MOTORVERSJON 4.0  (2026-12-14)
+   ESCAPE ROOM – MOTOR   ·   MOTORVERSJON 4.1  (2026-12-14)
    ---------------------------------------------------------------------
    Dette er selve spillet. Du trenger normalt IKKE å endre noe her.
    Alt innhold (rom, oppgaver, tekster, modus, tid) ligger i en
@@ -1284,7 +1275,6 @@ window.THREE = THREE_LIB;
       ingentingHer: ["Du finner ingenting her.", "Bare støv …", "Her er det tomt.", "Ingenting spennende her."],
       dummy: "Riktig svar, men her var det ingen nøkkeldel …",
       ingenLedetrad: "Riktig! Men her var det ingen ledetråd …",
-      undersokKort: "Undersøk",
       riktig: "Riktig!", feil: "Ikke helt. Prøv igjen!", feilStraff: "Feil! −{s} sekunder",
       hintStraff: "Hint koster {s} sekunder",
       skrivSvar: "Skriv svaret her",
@@ -1335,7 +1325,6 @@ window.THREE = THREE_LIB;
       ingentingHer: ["Nothing here.", "Just dust …", "It's empty.", "Nothing interesting here."],
       dummy: "Correct, but there was no key piece here …",
       ingenLedetrad: "Correct! But there was no clue here …",
-      undersokKort: "Examine",
       riktig: "Correct!", feil: "Not quite. Try again!", feilStraff: "Wrong! −{s} seconds",
       hintStraff: "A hint costs {s} seconds",
       skrivSvar: "Type your answer here",
@@ -1386,7 +1375,6 @@ window.THREE = THREE_LIB;
       ingentingHer: ["Hier ist nichts.", "Nur Staub …", "Leer.", "Nichts Interessantes hier."],
       dummy: "Richtig, aber hier war kein Schlüsselteil …",
       ingenLedetrad: "Richtig! Aber hier war kein Hinweis …",
-      undersokKort: "Ansehen",
       riktig: "Richtig!", feil: "Nicht ganz. Versuch es nochmal!", feilStraff: "Falsch! −{s} Sekunden",
       hintStraff: "Ein Tipp kostet {s} Sekunden",
       skrivSvar: "Schreib deine Antwort hier",
@@ -3726,7 +3714,6 @@ window.THREE = THREE_LIB;
       if (naermeste && naermeste.etikett) naermeste.etikett.classList.add("naer");
       el.melding.textContent = naermeste ? tx("undersok") : "";
       if (naermeste && naermeste.dor) el.melding.textContent = tx("velgDor", { dor: naermeste.uiNavn });
-      if (el.handling) el.handling.disabled = !naermeste;
     }
     const puls = 0.55 + Math.sin(na / 220) * 0.35;
     objekter.forEach((o) => { if (o.ring) o.ring.material.opacity = o === naermeste ? puls : 0; });
@@ -3768,7 +3755,7 @@ window.THREE = THREE_LIB;
   }
 
   /* ---------------------------------------------------------------
-     Tastatur og pilknapper
+     Tastatur
      --------------------------------------------------------------- */
   const TASTEKART = { ArrowUp: "opp", KeyW: "opp", ArrowDown: "ned", KeyS: "ned", ArrowLeft: "venstre", KeyA: "venstre", ArrowRight: "hoyre", KeyD: "hoyre" };
   function settOppKontroller() {
@@ -3784,22 +3771,6 @@ window.THREE = THREE_LIB;
     window.addEventListener("blur", () => { taster.opp = taster.ned = taster.venstre = taster.hoyre = false; });
     renderer.domElement.addEventListener("pointerdown", vedPeker);
     window.addEventListener("resize", tilpassKamera);
-
-    const beroring = OPPSETT.pilknapper === true || (OPPSETT.pilknapper !== false && window.matchMedia("(pointer: coarse)").matches);
-    if (beroring) {
-      const dp = lag("div"); dp.id = "dpad";
-      [["opp", "▲"], ["venstre", "◀"], ["ned", "▼"], ["hoyre", "▶"]].forEach(([r, s]) => {
-        const b = lag("button", r, s);
-        const på = (e) => { e.preventDefault(); if (tilstand === "spill") { taster[r] = true; b.classList.add("aktiv"); } };
-        const av = (e) => { e.preventDefault(); taster[r] = false; b.classList.remove("aktiv"); };
-        b.addEventListener("pointerdown", på); b.addEventListener("pointerup", av); b.addEventListener("pointerleave", av); b.addEventListener("pointercancel", av);
-        dp.appendChild(b);
-      });
-      el.hud.appendChild(dp);
-      const h = lag("button", "", tx("undersokKort")); h.id = "handling"; h.disabled = true;
-      h.addEventListener("click", () => { if (naermeste) samhandle(naermeste); });
-      el.hud.appendChild(h); el.handling = h;
-    }
   }
 
   /* ---------------------------------------------------------------
@@ -3873,7 +3844,7 @@ window.THREE = THREE_LIB;
     setTimeout(() => sb.focus(), 50);
   }
 
-  window.EscapeRoom = { versjon: "4.0", start, TEKSTER, TEMAER, typer: Object.keys(BYGG) };
+  window.EscapeRoom = { versjon: "4.1", start, TEKSTER, TEMAER, typer: Object.keys(BYGG) };
   // Kun for automatisk testing av motoren
   if (/[?&]testmodus\b/.test(location.search)) window.EscapeRoom._dorer = () => dorer.map((d) => {
     const v = new THREE.Vector3(d.x, 1.2, d.z - 0.6).project(kamera);
