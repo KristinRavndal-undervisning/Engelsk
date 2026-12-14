@@ -6,7 +6,7 @@
 <title>Escape room</title>
 <!--
   =====================================================================
-  ESCAPE ROOM  ·  MOTORVERSJON 4.1 (2026-12-14)
+  ESCAPE ROOM  ·  MOTORVERSJON 4.2 (2026-12-14)
   ---------------------------------------------------------------------
   Filen har tre deler:
     DEL 1  INNHOLD OG INNSTILLINGER  ← her redigerer du (rett nedenfor)
@@ -1235,7 +1235,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: var(--bakgru
 <div id="spill"></div>
 <script type="module">
 /* =====================================================================
-   DEL 3 · SPILLMOTOR (motorversjon 4.1) – ikke endre
+   DEL 3 · SPILLMOTOR (motorversjon 4.2) – ikke endre
    ===================================================================== */
 const VERSJON_THREE = "0.187.0";
 const kilder = [
@@ -1251,7 +1251,7 @@ if (!THREE_LIB) {
 } else {
 window.THREE = THREE_LIB;
 /* =====================================================================
-   ESCAPE ROOM – MOTOR   ·   MOTORVERSJON 4.1  (2026-12-14)
+   ESCAPE ROOM – MOTOR   ·   MOTORVERSJON 4.2  (2026-12-14)
    ---------------------------------------------------------------------
    Dette er selve spillet. Du trenger normalt IKKE å endre noe her.
    Alt innhold (rom, oppgaver, tekster, modus, tid) ligger i en
@@ -2781,13 +2781,15 @@ window.THREE = THREE_LIB;
       obj.etikett.textContent = ""; obj.etikett.style.display = "";
       obj.etikett.classList.add("lost");
       const belonning = lag("div", "belonning");
-      const gir = girAv(q, nr);
+      // Fase 1-oppgaver som løses etter at nøkkelen er hel (fase 2), gir aldri nøkkeldel, ekte eller falsk
+      const sentFase1 = nr === 0 && fase === 2;
+      const gir = sentFase1 ? "ingenting" : girAv(q, nr);
       if (gir === "tull") {        // tøyseledetråd: ser ut som en ekte og havner i lista, elevene må selv skjønne at den er tøys
         const t = q.ledetrad || q.etterSvar || "";
         ledetrader.push({ dor: -1, tekst: t }); tegnLedetrader(true);
         belonning.textContent = tx("ledetrad") + ": " + t;
       } else if (gir === "ingenting") {
-        belonning.textContent = q.etterSvar || q.dummyTekst || (nr === 0 ? tx("dummy") : tx("ingenLedetrad"));
+        belonning.textContent = sentFase1 ? tx("ingenLedetrad") : (q.etterSvar || q.dummyTekst || (nr === 0 ? tx("dummy") : tx("ingenLedetrad")));
         belonning.classList.add("dummy");
       } else if (nr === 0) {
         belonning.textContent = tx("nokkelDel") + (q.etterSvar ? "\n" + q.etterSvar : "");
@@ -2800,7 +2802,7 @@ window.THREE = THREE_LIB;
       belonning.style.whiteSpace = "pre-line";
       tilbake.after(belonning);
       const rad = lag("div", "knapperad");
-      rad.appendChild(knapp(tx("ok"), "hoved", () => { lukkPanel(); if (nr === 0 && obj.del) plasserDel(obj); }));
+      rad.appendChild(knapp(tx("ok"), "hoved", () => { lukkPanel(); if (nr === 0 && obj.del && !sentFase1) plasserDel(obj); }));
       belonning.after(rad);
       rad.querySelector("button").focus();
     };
@@ -3025,6 +3027,7 @@ window.THREE = THREE_LIB;
 
   function startFase2() {
     fase = 2;
+    objekter.forEach((o) => { if (o.del && o.del.falsk) o.venterDel = false; });   // falske deler som ble lagt tilbake, forsvinner
     tilstand = "overgang";
     const f2 = rom.cfg.fase2 || {};
     const antall = Math.max(1, Math.min(6, f2.antallDorer || 1));
@@ -3844,7 +3847,7 @@ window.THREE = THREE_LIB;
     setTimeout(() => sb.focus(), 50);
   }
 
-  window.EscapeRoom = { versjon: "4.1", start, TEKSTER, TEMAER, typer: Object.keys(BYGG) };
+  window.EscapeRoom = { versjon: "4.2", start, TEKSTER, TEMAER, typer: Object.keys(BYGG) };
   // Kun for automatisk testing av motoren
   if (/[?&]testmodus\b/.test(location.search)) window.EscapeRoom._dorer = () => dorer.map((d) => {
     const v = new THREE.Vector3(d.x, 1.2, d.z - 0.6).project(kamera);
