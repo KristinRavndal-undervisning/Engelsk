@@ -6,7 +6,7 @@
 <title>Escape room</title>
 <!--
   =====================================================================
-  ESCAPE ROOM  ·  MOTORVERSJON 4.2 (2026-12-14)
+  ESCAPE ROOM  ·  MOTORVERSJON 4.3 (2026-12-16)
   ---------------------------------------------------------------------
   Filen har tre deler:
     DEL 1  INNHOLD OG INNSTILLINGER  ← her redigerer du (rett nedenfor)
@@ -70,7 +70,12 @@ window.OPPGAVESETT = {
     "Empty.",
     "Nope, nothing."
   ],
-  "intro": "Can you find your way out? Five rooms, five keys. Answer questions about the English-speaking world and about synonyms, build each key, and choose the right door. Careful: not every piece fits, and every wrong answer costs you 30 seconds!",
+  "intro": [
+    "Can you find your way out?",
+    "Five rooms, five keys.",
+    "Answer questions about the English-speaking world and about synonyms, build each key, and choose the right door.",
+    "Careful: not every piece fits, and every wrong answer costs you 30 seconds!"
+  ],
   "rom": [
     {
       "navn": "The Classroom",
@@ -213,7 +218,10 @@ window.OPPGAVESETT = {
       "fase2": {
         "antallDorer": 4,
         "riktigDor": "tilfeldig",
-        "intro": "The key is complete! Four doors have appeared, but only one leads on. Search the room again – some answers will rule out a wrong door.",
+        "intro": [
+          "The key is complete! Four doors have appeared, but only one leads on.",
+          "Search the room again – some answers will rule out a wrong door."
+        ],
         "oppgaver": {
           "kateter": {
             "sporsmal": "Which two countries share a land border with the contiguous USA?",
@@ -409,7 +417,10 @@ window.OPPGAVESETT = {
       "fase2": {
         "antallDorer": 4,
         "riktigDor": "tilfeldig",
-        "intro": "The key is complete! Four doors have appeared, but only one leads on. Search the room again – some answers will rule out a wrong door.",
+        "intro": [
+          "The key is complete! Four doors have appeared, but only one leads on.",
+          "Search the room again – some answers will rule out a wrong door."
+        ],
         "oppgaver": {
           "teppe": {
             "sporsmal": "'conceal' means the same, or almost the same, as:",
@@ -602,7 +613,10 @@ window.OPPGAVESETT = {
       "fase2": {
         "antallDorer": 4,
         "riktigDor": "tilfeldig",
-        "intro": "The key is complete! Four doors have appeared, but only one leads on. Search the room again – some answers will rule out a wrong door.",
+        "intro": [
+          "The key is complete! Four doors have appeared, but only one leads on.",
+          "Search the room again – some answers will rule out a wrong door."
+        ],
         "oppgaver": {
           "kasse": {
             "sporsmal": "What is the capital of Northern Ireland?",
@@ -792,7 +806,10 @@ window.OPPGAVESETT = {
       "fase2": {
         "antallDorer": 4,
         "riktigDor": "tilfeldig",
-        "intro": "The key is complete! Four doors have appeared, but only one leads on. Search the room again – some answers will rule out a wrong door.",
+        "intro": [
+          "The key is complete! Four doors have appeared, but only one leads on.",
+          "Search the room again – some answers will rule out a wrong door."
+        ],
         "oppgaver": {
           "veggur": {
             "sporsmal": "'generous' means the same, or almost the same, as:",
@@ -982,7 +999,10 @@ window.OPPGAVESETT = {
       "fase2": {
         "antallDorer": 4,
         "riktigDor": "tilfeldig",
-        "intro": "The key is complete! Four doors have appeared, but only one leads on. Search the room again – some answers will rule out a wrong door.",
+        "intro": [
+          "The key is complete! Four doors have appeared, but only one leads on.",
+          "Search the room again – some answers will rule out a wrong door."
+        ],
         "oppgaver": {
           "globus": {
             "sporsmal": "What is the capital of Australia?",
@@ -1229,13 +1249,28 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: var(--bakgru
 .felle-innhold .gate { margin-bottom: 0; }
 .felle-hoyre .knapperad { flex-direction: column; align-items: stretch; }
 @media (max-width: 820px) { .felle-innhold { grid-template-columns: 1fr; } }
+
+/* v4.3: punktvise infotekster (intro og meldinger) */
+.tekstblokk { margin: 0 0 16px; }
+.tekstblokk p { margin: 0 0 14px; }
+.tekstblokk p.innledning { font-weight: 600; }
+.tekstblokk ul.punkter { text-align: left; margin: 0 auto; padding-left: 1.3em; max-width: 34em; }
+.tekstblokk ul.punkter li { font-size: 22px; line-height: 1.45; margin: 0 0 14px; white-space: pre-line; }
+.tekstblokk ul.punkter li:last-child { margin-bottom: 0; }
+@media (max-width: 700px) { .tekstblokk ul.punkter li { font-size: 19px; } }
+
+/* v4.3: instruksjonsknapp ved klokka */
+.hud-hoyre { display: flex; align-items: flex-start; gap: 10px; }
+.instruksknapp { pointer-events: auto; border: none; border-radius: 12px; background: var(--hud); color: #fff; font: inherit; font-size: 18px; font-weight: 700; padding: 0 14px; height: 48px; cursor: pointer; box-shadow: 0 4px 14px rgba(0,0,0,.3); white-space: nowrap; }
+.instruksknapp:hover { background: var(--aksent); }
+@media (max-width: 700px) { .instruksknapp { padding: 0; width: 48px; font-size: 22px; } .instruksknapp .tekst { display: none; } }
 </style>
 </head>
 <body>
 <div id="spill"></div>
 <script type="module">
 /* =====================================================================
-   DEL 3 · SPILLMOTOR (motorversjon 4.2) – ikke endre
+   DEL 3 · SPILLMOTOR (motorversjon 4.3) – ikke endre
    ===================================================================== */
 const VERSJON_THREE = "0.187.0";
 const kilder = [
@@ -1251,7 +1286,7 @@ if (!THREE_LIB) {
 } else {
 window.THREE = THREE_LIB;
 /* =====================================================================
-   ESCAPE ROOM – MOTOR   ·   MOTORVERSJON 4.2  (2026-12-14)
+   ESCAPE ROOM – MOTOR   ·   MOTORVERSJON 4.3  (2026-12-16)
    ---------------------------------------------------------------------
    Dette er selve spillet. Du trenger normalt IKKE å endre noe her.
    Alt innhold (rom, oppgaver, tekster, modus, tid) ligger i en
@@ -1304,7 +1339,7 @@ window.THREE = THREE_LIB;
       rom: "Rom {n} av {t}",
       dorFarger: ["røde", "blå", "grønne", "gule", "lilla", "oransje"],
       oppsettFeil: "Feil i oppgavesettet",
-      fullskjerm: "Fullskjerm", avsluttFullskjerm: "Avslutt fullskjerm",
+      fullskjerm: "Fullskjerm", avsluttFullskjerm: "Avslutt fullskjerm", instruksjoner: "Instruksjoner",
       felleTittel: "Fanget!",
       felleTekst: "Det var feil dør. Dere havnet {inn}! Døra ut er låst med en hengelås. Løs gåten for å finne koden.",
       felleKlokke: "Klokka går fortsatt!",
@@ -1354,7 +1389,7 @@ window.THREE = THREE_LIB;
       rom: "Room {n} of {t}",
       dorFarger: ["red", "blue", "green", "yellow", "purple", "orange"],
       oppsettFeil: "Error in the task set",
-      fullskjerm: "Full screen", avsluttFullskjerm: "Exit full screen",
+      fullskjerm: "Full screen", avsluttFullskjerm: "Exit full screen", instruksjoner: "Instructions",
       felleTittel: "Trapped!",
       felleTekst: "Wrong door! You ended up {inn}! The way out is locked with a padlock. Solve the riddle to find the code.",
       felleKlokke: "The clock is still ticking!",
@@ -1404,7 +1439,7 @@ window.THREE = THREE_LIB;
       rom: "Raum {n} von {t}",
       dorFarger: ["rote", "blaue", "grüne", "gelbe", "lila", "orange"],
       oppsettFeil: "Fehler im Aufgabenset",
-      fullskjerm: "Vollbild", avsluttFullskjerm: "Vollbild beenden",
+      fullskjerm: "Vollbild", avsluttFullskjerm: "Vollbild beenden", instruksjoner: "Anleitung",
       felleTittel: "Gefangen!",
       felleTekst: "Falsche Tür! Ihr seid {inn} gelandet! Der Ausgang ist mit einem Vorhängeschloss verschlossen. Löst das Rätsel, um den Code zu finden.",
       felleKlokke: "Die Uhr läuft weiter!",
@@ -1536,6 +1571,15 @@ window.THREE = THREE_LIB;
     if (tekst !== undefined) e.textContent = tekst;
     return e;
   };
+  // Tekst i infobokser: en tekst, eller en liste der første element er innledning og resten punkter med luft mellom
+  function tekstBlokk(tekst) {
+    const d = lag("div", "tekstblokk");
+    if (!Array.isArray(tekst)) { d.appendChild(lag("p", "", tekst)); return d; }
+    const deler = tekst.filter((t) => String(t).trim());
+    if (deler.length) d.appendChild(lag("p", "innledning", deler[0]));
+    if (deler.length > 1) { const ul = lag("ul", "punkter"); deler.slice(1).forEach((t) => ul.appendChild(lag("li", "", t))); d.appendChild(ul); }
+    return d;
+  }
   const tilfeldig = (n) => Math.floor(Math.random() * n);
   const bland = (a) => { const b = a.slice(); for (let i = b.length - 1; i > 0; i--) { const j = tilfeldig(i + 1); [b[i], b[j]] = [b[j], b[i]]; } return b; };
   const formaterTid = (s) => { s = Math.max(0, Math.ceil(s)); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); };
@@ -2737,6 +2781,26 @@ window.THREE = THREE_LIB;
     taster.opp = taster.ned = taster.venstre = taster.hoyre = false;
     return p;
   }
+  /* Instruksjoner (4.3): knapp øverst ved klokka, i alle rom */
+  function visInstruks() {
+    if (tilstand !== "spill" || morkt || el.overlegg.classList.contains("vis")) return;
+    taster.opp = taster.ned = taster.venstre = taster.hoyre = false;
+    tilstand = "panel"; lyd("klikk");
+    const p = apnePanel("start instruks");
+    const lk = lag("button", "lukk", "×"); lk.title = tx("lukk"); lk.onclick = lukkPanel; p.appendChild(lk);
+    p.appendChild(lag("h1", "", OPPSETT.tittel || "Escape room"));
+    if (OPPSETT.intro) p.appendChild(tekstBlokk(OPPSETT.intro));
+    const rad = lag("div", "knapperad midt"); const ok = knapp(tx("ok"), "hoved", lukkPanel); rad.appendChild(ok); p.appendChild(rad);
+    p.appendChild(lag("p", "styring", tx("styring")));
+    setTimeout(() => ok.focus(), 50);
+  }
+  function instruksKnapp() {
+    const b = lag("button", "instruksknapp"); b.type = "button"; b.title = tx("instruksjoner");
+    b.appendChild(document.createTextNode("📖")); b.appendChild(lag("span", "tekst", " " + tx("instruksjoner")));
+    b.addEventListener("click", (e) => { e.stopPropagation(); b.blur(); visInstruks(); });
+    return b;
+  }
+
   function lukkPanel() {
     el.overlegg.classList.remove("vis");
     el.overlegg.innerHTML = "";
@@ -2858,7 +2922,7 @@ window.THREE = THREE_LIB;
     tilstand = "panel";
     const p = apnePanel(klasse);
     if (tittel) p.appendChild(lag("h2", "", tittel));
-    if (tekst) p.appendChild(lag("p", "", tekst));
+    if (Array.isArray(tekst) ? tekst.length : tekst) p.appendChild(tekstBlokk(tekst));
     const rad = lag("div", "knapperad");
     const b = knapp(knappTekst || tx("ok"), "hoved", () => { lukkPanel(); if (ferdig) ferdig(); });
     rad.appendChild(b); p.appendChild(rad); setTimeout(() => b.focus(), 50);
@@ -3038,7 +3102,8 @@ window.THREE = THREE_LIB;
     setTimeout(() => {
       tilstand = "spill";
       const tekst = f2.intro || (antall > 1 ? tx("fase2Standard") : tx("enDorStandard"));
-      visMelding(tx("nokkelHel"), tekst + (antall > 1 && OPPSETT.modus === "ettForsok" ? "\n\n" + tx("advarselEttForsok") : ""), tx("ok"));
+      const advarsel = antall > 1 && OPPSETT.modus === "ettForsok" ? tx("advarselEttForsok") : "";
+      visMelding(tx("nokkelHel"), Array.isArray(tekst) ? (advarsel ? tekst.concat(advarsel) : tekst) : tekst + (advarsel ? "\n\n" + advarsel : ""), tx("ok"));
       tegnLedetrader();
     }, 2400);
   }
@@ -3812,7 +3877,9 @@ window.THREE = THREE_LIB;
     const topp = lag("div", "hud-topp"); el.hud.appendChild(topp);
     el.romnavn = lag("div", "hud-boks"); el.romnavn.id = "romnavn"; topp.appendChild(el.romnavn);
     el.nokkel = lag("div", "hud-boks"); el.nokkel.id = "nokkel"; topp.appendChild(el.nokkel);
-    el.klokke = lag("div", "hud-boks"); el.klokke.id = "klokke"; topp.appendChild(el.klokke);
+    const hoyreTopp = lag("div", "hud-hoyre"); topp.appendChild(hoyreTopp);
+    hoyreTopp.appendChild(instruksKnapp());
+    el.klokke = lag("div", "hud-boks"); el.klokke.id = "klokke"; hoyreTopp.appendChild(el.klokke);
     el.ledetrader = lag("div"); el.ledetrader.id = "ledetrader"; el.hud.appendChild(el.ledetrader);
     el.melding = lag("div"); el.melding.id = "melding"; el.hud.appendChild(el.melding);
     el.toast = lag("div"); el.toast.id = "toast"; el.hud.appendChild(el.toast);
@@ -3831,7 +3898,7 @@ window.THREE = THREE_LIB;
     tilstand = "start";
     const p = apnePanel("start");
     p.appendChild(lag("h1", "", c.tittel || "Escape room"));
-    if (c.intro) p.appendChild(lag("p", "", c.intro));
+    if (c.intro) p.appendChild(tekstBlokk(c.intro));
     if (c.modus === "tid") p.appendChild(lag("p", "", "⏱ " + formaterTid(tidIgjen)));
     const rad = lag("div", "knapperad midt");
     const sb = knapp(tx("start"), "hoved", () => {
@@ -3847,7 +3914,7 @@ window.THREE = THREE_LIB;
     setTimeout(() => sb.focus(), 50);
   }
 
-  window.EscapeRoom = { versjon: "4.2", start, TEKSTER, TEMAER, typer: Object.keys(BYGG) };
+  window.EscapeRoom = { versjon: "4.3", start, TEKSTER, TEMAER, typer: Object.keys(BYGG) };
   // Kun for automatisk testing av motoren
   if (/[?&]testmodus\b/.test(location.search)) window.EscapeRoom._dorer = () => dorer.map((d) => {
     const v = new THREE.Vector3(d.x, 1.2, d.z - 0.6).project(kamera);
