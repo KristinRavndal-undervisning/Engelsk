@@ -6,7 +6,7 @@
 <title>Escape room</title>
 <!--
   =====================================================================
-  ESCAPE ROOM  ·  MOTORVERSJON 4.3 (2026-12-16)
+  ESCAPE ROOM  ·  MOTORVERSJON 4.12 (2026-12-22)
   ---------------------------------------------------------------------
   Filen har tre deler:
     DEL 1  INNHOLD OG INNSTILLINGER  ← her redigerer du (rett nedenfor)
@@ -80,6 +80,7 @@ window.OPPGAVESETT = {
     {
       "navn": "The Classroom",
       "tema": "klasserom",
+      "avslatt": ["pult2", "oppslagstavle", "bokhylle"],
       "intro": "Can you find your way out?",
       "nokkel": {
         "deler": 6,
@@ -282,6 +283,7 @@ window.OPPGAVESETT = {
     {
       "navn": "The Library",
       "tema": "bibliotek",
+      "avslatt": ["kiste"],
       "intro": "Can you find your way out?",
       "nokkel": {
         "deler": 6,
@@ -481,6 +483,7 @@ window.OPPGAVESETT = {
     {
       "navn": "The Laboratory",
       "tema": "laboratorium",
+      "avslatt": ["skap"],
       "intro": "Can you find your way out?",
       "nokkel": {
         "deler": 6,
@@ -677,6 +680,7 @@ window.OPPGAVESETT = {
     {
       "navn": "The Gym",
       "tema": "gymsal",
+      "avslatt": ["benk2", "skap"],
       "intro": "Can you find your way out?",
       "nokkel": {
         "deler": 6,
@@ -870,6 +874,7 @@ window.OPPGAVESETT = {
     {
       "navn": "The Storeroom",
       "tema": "lagerrom",
+      "avslatt": ["reol1", "skap"],
       "intro": "Can you find your way out?",
       "nokkel": {
         "deler": 6,
@@ -1264,13 +1269,55 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: var(--bakgru
 .instruksknapp { pointer-events: auto; border: none; border-radius: 12px; background: var(--hud); color: #fff; font: inherit; font-size: 18px; font-weight: 700; padding: 0 14px; height: 48px; cursor: pointer; box-shadow: 0 4px 14px rgba(0,0,0,.3); white-space: nowrap; }
 .instruksknapp:hover { background: var(--aksent); }
 @media (max-width: 700px) { .instruksknapp { padding: 0; width: 48px; font-size: 22px; } .instruksknapp .tekst { display: none; } }
+
+#sidefelt { position: absolute; top: 72px; right: 10px; bottom: 10px; width: min(300px, 30vw); z-index: 12; display: flex; flex-direction: column; pointer-events: none; }
+#sidefelt .sidefelt-innhold { pointer-events: auto; flex: 1; display: flex; flex-direction: column; background: var(--hud); color: #fff; border-radius: 12px; padding: 12px 14px; box-shadow: 0 4px 14px rgba(0,0,0,.25); position: relative; min-height: 0; }
+#sidefelt h3 { margin: 0 0 8px; font-size: 15px; text-transform: uppercase; letter-spacing: .06em; opacity: .85; }
+#sidefelt .sidefelt-skjul { position: absolute; top: 6px; right: 8px; width: 32px; height: 32px; border: none; border-radius: 50%; background: rgba(255,255,255,.12); color: #fff; font-size: 20px; cursor: pointer; }
+#sidefelt .sidefelt-skjul:hover { background: var(--aksent); }
+#sidefelt .sidefelt-vis { display: none; pointer-events: auto; align-self: flex-end; border: none; border-radius: 12px; background: var(--hud); color: #fff; font: inherit; font-size: 17px; font-weight: 700; padding: 10px 14px; cursor: pointer; }
+#sidefelt .sidefelt-vis:hover { background: var(--aksent); }
+#sidefelt.skjult { bottom: auto; }
+#sidefelt.skjult .sidefelt-innhold { display: none; }
+#sidefelt.skjult .sidefelt-vis { display: block; }
+.notatfelt { flex: 1; min-height: 120px; resize: none; width: 100%; font: inherit; font-size: 17px; line-height: 1.4; border-radius: 10px; border: 2px solid transparent; padding: 10px 12px; background: #fffdf2; color: var(--tekst); }
+.notatfelt:focus { outline: none; border-color: var(--aksent); }
+.tamedrad { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+.tamedbrikke { display: flex; flex-direction: column; align-items: center; min-width: 36px; padding: 3px 6px 5px; border-radius: 8px; background: rgba(255,255,255,.12); border: 2px solid transparent; }
+.tamedbrikke small { font-size: 11px; opacity: .75; }
+.tamedbrikke span { font-size: 22px; font-weight: 800; color: var(--gull); line-height: 1.1; }
+.tamedbrikke.aktiv { border-color: var(--aksent); }
+.tamedrad.stor .tamedbrikke { min-width: 48px; background: #2a2632; }
+.tamedrad.stor .tamedbrikke span { font-size: 32px; }
+@media (max-width: 700px) {
+  #sidefelt { width: auto; left: 10px; }
+  #sidefelt .sidefelt-innhold { max-height: 60vh; }
+}
+@media (max-width: 700px) {
+  #sidefelt.skjult { top: auto; bottom: 74px; }
+}
+.panel.zoompanel { width: min(980px, 100%); padding: 20px 22px; }
+.zoomramme { position: relative; border-radius: 12px; overflow: hidden; background: #222; margin-right: 52px; }
+#spill .zoomramme canvas { position: static; width: 100%; }
+.zoomlinje { font-size: 20px; font-weight: 600; text-align: center; margin: 12px 0; min-height: 1.4em; }
+.zoomlinje.ny { animation: pop .4s ease; }
+.etikett.izoom { display: none !important; }
+@media (max-width: 700px) { .zoomramme { margin: 44px 0 0; } .zoomlinje { font-size: 18px; line-height: 1.3; min-height: 2.6em; } }   /* fast høyde, så bildet ikke hopper når teksten går over to linjer */
+/* Nøkkelen krymper når vinduet er lite, så den dekker mindre av rommet (motorversjon 4.11) */
+#nokkel svg { width: max(110px, min(300px, 38vw, 37vh)); }
+@media (max-height: 560px) { #nokkel { padding: 4px 8px; } #nokkel .teller { font-size: 12px; margin-top: 0; } }
+/* Klikk for å forstørre bilder (motorversjon 4.5) */
+img.bilde.forstorrbar { cursor: zoom-in; }
+#stortbilde { position: fixed; inset: 0; z-index: 9999; background: rgba(0,0,0,.88); display: flex; align-items: center; justify-content: center; cursor: zoom-out; padding: 2vmin; }
+#stortbilde img { max-width: 96vw; max-height: 94vh; object-fit: contain; border-radius: 8px; background: #fff; }
+#stortbilde .lukk { position: absolute; top: 14px; right: 14px; width: 48px; height: 48px; border-radius: 50%; border: none; background: #eee; font-size: 28px; line-height: 1; cursor: pointer; color: #444; }
 </style>
 </head>
 <body>
 <div id="spill"></div>
 <script type="module">
 /* =====================================================================
-   DEL 3 · SPILLMOTOR (motorversjon 4.3) – ikke endre
+   DEL 3 · SPILLMOTOR (motorversjon 4.12) – ikke endre
    ===================================================================== */
 const VERSJON_THREE = "0.187.0";
 const kilder = [
@@ -1286,11 +1333,15 @@ if (!THREE_LIB) {
 } else {
 window.THREE = THREE_LIB;
 /* =====================================================================
-   ESCAPE ROOM – MOTOR   ·   MOTORVERSJON 4.3  (2026-12-16)
+   ESCAPE ROOM – MOTOR   ·   MOTORVERSJON 4.12  (2026-12-22)
    ---------------------------------------------------------------------
    Dette er selve spillet. Du trenger normalt IKKE å endre noe her.
    Alt innhold (rom, oppgaver, tekster, modus, tid) ligger i en
    innholdsfil i mappa "sett". Se LES-MEG.md.
+   Deler som er felles for flere versjoner (rom og ting, avatar, gange,
+   mørklegging, fullskjerm, PDF …) ligger i escape-room/felles/ og settes
+   inn av bygg.py der det står «//@felles …». En endring i felles/ gjelder
+   alle versjonene som bruker delen: se felles/LES-MEG.md.
    ===================================================================== */
 (function () {
   "use strict";
@@ -1302,9 +1353,10 @@ window.THREE = THREE_LIB;
      --------------------------------------------------------------- */
   const TEKSTER = {
     no: {
-      start: "Start", ok: "OK", lukk: "Lukk", svar: "Svar", hint: "Vis hint", ja: "Ja", nei: "Nei",
-      spillIgjen: "Spill igjen", provIgjen: "Prøv igjen",
-      styring: "Beveg deg med piltastene (eller W A S D). Gå bort til en ting og klikk på den, eller trykk E.\nPå nettbrett: bruk pilene, eller trykk på gulvet eller en ting.",
+      start: "Start", ok: "OK", lukk: "Lukk", forstorr: "Klikk for å forstørre", svar: "Svar", hint: "Vis hint", ja: "Ja", nei: "Nei",
+      spillIgjen: "Spill igjen", lagrePdf: "Lagre som PDF", pdfDato: "Dato: {dato}", provIgjen: "Prøv igjen",
+      notater: "Notater", notatPlass: "Skriv notatene dine her …", visSidefelt: "Notater", skjulSidefelt: "Skjul notatene",
+      styring: "Beveg deg med piltastene (eller W A S D). Gå bort til en ting og klikk på den, eller trykk E.\nPå nettbrett: trykk på gulvet eller en ting.",
       gaNaermere: "Gå nærmere for å undersøke",
       undersok: "Klikk eller trykk E for å undersøke",
       ingentingHer: ["Du finner ingenting her.", "Bare støv …", "Her er det tomt.", "Ingenting spennende her."],
@@ -1352,9 +1404,10 @@ window.THREE = THREE_LIB;
       tidUteFelle: "Tiden er ute, og dere ble sittende fast {inn} …"
     },
     en: {
-      start: "Start", ok: "OK", lukk: "Close", svar: "Answer", hint: "Show hint", ja: "Yes", nei: "No",
-      spillIgjen: "Play again", provIgjen: "Try again",
-      styring: "Move with the arrow keys (or W A S D). Walk up to an object and click it, or press E.\nOn tablets: use the arrows, or tap the floor or an object.",
+      start: "Start", ok: "OK", lukk: "Close", forstorr: "Click to enlarge", svar: "Answer", hint: "Show hint", ja: "Yes", nei: "No",
+      spillIgjen: "Play again", lagrePdf: "Save as PDF", pdfDato: "Date: {dato}", provIgjen: "Try again",
+      notater: "Notes", notatPlass: "Write your notes here …", visSidefelt: "Notes", skjulSidefelt: "Hide notes",
+      styring: "Move with the arrow keys (or W A S D). Walk up to an object and click it, or press E.\nOn tablets: tap the floor or an object.",
       gaNaermere: "Move closer to examine",
       undersok: "Click or press E to examine",
       ingentingHer: ["Nothing here.", "Just dust …", "It's empty.", "Nothing interesting here."],
@@ -1402,9 +1455,10 @@ window.THREE = THREE_LIB;
       tidUteFelle: "Time's up, and you are stuck {inn} …"
     },
     de: {
-      start: "Start", ok: "OK", lukk: "Schließen", svar: "Antworten", hint: "Tipp zeigen", ja: "Ja", nei: "Nein",
-      spillIgjen: "Nochmal spielen", provIgjen: "Nochmal versuchen",
-      styring: "Bewege dich mit den Pfeiltasten (oder W A S D). Geh zu einem Gegenstand und klicke ihn an, oder drücke E.\nAuf dem Tablet: Pfeile benutzen oder auf den Boden tippen.",
+      start: "Start", ok: "OK", lukk: "Schließen", forstorr: "Zum Vergrößern klicken", svar: "Antworten", hint: "Tipp zeigen", ja: "Ja", nei: "Nein",
+      spillIgjen: "Nochmal spielen", lagrePdf: "Als PDF speichern", pdfDato: "Datum: {dato}", provIgjen: "Nochmal versuchen",
+      notater: "Notizen", notatPlass: "Schreib deine Notizen hier …", visSidefelt: "Notizen", skjulSidefelt: "Notizen ausblenden",
+      styring: "Bewege dich mit den Pfeiltasten (oder W A S D). Geh zu einem Gegenstand und klicke ihn an, oder drücke E.\nAuf dem Tablet: auf den Boden oder auf einen Gegenstand tippen.",
       gaNaermere: "Geh näher heran",
       undersok: "Klicken oder E drücken zum Untersuchen",
       ingentingHer: ["Hier ist nichts.", "Nur Staub …", "Leer.", "Nichts Interessantes hier."],
@@ -1493,16 +1547,7 @@ window.THREE = THREE_LIB;
     }
   };
 
-  /* ---------------------------------------------------------------
-     Feller: hvor man havner ved feil dør
-     --------------------------------------------------------------- */
-  const FELLER = {
-    bottekott:     { no: "i bøttekottet",    en: "in the broom closet", de: "in der Besenkammer" },
-    bur:           { no: "i et bur",         en: "in a cage",           de: "in einem Käfig" },
-    fengselscelle: { no: "i fengselscella",  en: "in a prison cell",    de: "in einer Gefängniszelle" },
-    fangehull:     { no: "i fangehullet",    en: "in the dungeon",      de: "im Kerker" },
-    grotte:        { no: "i en grotte",      en: "in a cave",           de: "in einer Höhle" }
-  };
+  /* Feller: hvor man havner ved feil dør (FELLER og de fem fengslene ligger i felles/js/fengsler.js) */
   // Standardgåte (brukes hvis læreren ikke skriver en egen). Gir koden 1776.
   const STANDARD_GATE = {
     no: { tittel: "Risset inn i døra", kode: "1776", tekst: "Låsen åpnes med et årstall: året da tretten kolonier sa farvel til en konge på den andre siden av havet.\nVet dere det ikke? Følg sporene, ett siffer hver:\n1. George Washington var president nummer …\n2. Roma ble bygd på så mange høyder.\n3. Storbritannia og Frankrike var i krig fra 1756 til 1763. Hvor mange år varte krigen?\n4. Kong Henrik 8. hadde så mange koner." },
@@ -1641,6 +1686,10 @@ window.THREE = THREE_LIB;
         if (!g || !g.tekst) f.push(`${hvor}: mangler «tekst» (selve gåten).`);
       });
     } else if (c.felle !== false && c.felle !== undefined) f.push(`«felle» må være { sted: "…", gate: { … } } eller false.`);
+    const kl = c.klokke || {};
+    if (!["opp", "ned"].includes(kl.retning)) f.push(`«klokke.retning» må være "opp" eller "ned" (er nå "${kl.retning}").`);
+    else if (kl.retning === "ned" && !(kl.minutter > 0)) f.push(`«klokke.minutter» (eller «tid.minutter») må være et tall større enn 0 når klokka teller ned.`);
+    if (typeof kl.vis !== "boolean") f.push(`«klokke.vis» må være true (vis klokka) eller false (skjul klokka).`);
     const mk = c.morklegging || {};
     if (mk.feilSvar !== undefined && !(mk.feilSvar >= 0 && mk.feilSvar <= 5)) f.push(`«morklegging.feilSvar» må være mellom 0 og 5 sekunder (er nå ${mk.feilSvar}).`);
     if (mk.feilKode !== undefined && !(mk.feilKode >= 0 && mk.feilKode <= 30)) f.push(`«morklegging.feilKode» må være mellom 0 og 30 sekunder (er nå ${mk.feilKode}).`);
@@ -1657,7 +1706,7 @@ window.THREE = THREE_LIB;
     (c.rom || []).forEach((r, i) => {
       const hvor = `Rom ${i + 1}`;
       if (r.tema && !TEMAER[r.tema]) f.push(`${hvor}: ukjent tema "${r.tema}". Velg blant: ${Object.keys(TEMAER).join(", ")}.`);
-      const gyldige = romPlan(r.tema, 12, 9).map((p) => p.id).filter((id) => !(r.fjern || []).includes(id)).concat((r.ekstra || []).map((e) => e.id));
+      const gyldige = romPlan(r.tema, 12, 9).map((p) => p.id).filter((id) => !fjernede(r).has(id)).concat((r.ekstra || []).map((e) => e.id));
       (r.ekstra || []).forEach((e, j) => {
         if (!e.id) f.push(`${hvor}, ekstra ${j + 1}: mangler «id».`);
         if (!Array.isArray(e.posisjon) || e.posisjon.length !== 2) f.push(`${hvor}, ekstra «${e.id || j + 1}»: «posisjon» må være [x, z], f.eks. [-3, 2].`);
@@ -1671,6 +1720,7 @@ window.THREE = THREE_LIB;
         });
       };
       sjekkListe(r.oppgaver, "oppgaver");
+      sjekkAvslatt(r, hvor, f, gyldige, [["oppgaver", r.oppgaver, c.rullering], ["fase 2-oppgaver", r.fase2 && r.fase2.oppgaver, c.rullering]]);
       const ekte = Object.values(r.oppgaver || {}).filter((q) => q && q.sporsmal && girAv(q, 0) === "del").length;
       const nk = Object.assign({}, c.nokkel || {}, r.nokkel || {});
       if (!ekte) f.push(`${hvor}: «oppgaver» må ha minst én oppgave som gir en ekte nøkkeldel.`);
@@ -2191,6 +2241,270 @@ window.THREE = THREE_LIB;
     return new THREE.ShapeGeometry(f);
   }
 
+  const BOKFARGER = ["#c0392b", "#2980b9", "#27ae60", "#f39c12", "#8e44ad", "#16a085", "#e67e22", "#2c3e50"];
+  // Åpen bokhylle med synlige bøker. hull[hylle] = [[fra, til], …] der det skal være plass til ting
+  function lagBokhylle(g, f, hull) {
+    const tre = f || "#6b4226";
+    boks(g, 1.5, 2.1, 0.05, "#3a2414", 0, 1.05, -0.22);
+    [-0.72, 0.72].forEach((x) => boks(g, 0.06, 2.1, 0.45, tre, x, 1.05, -0.02));
+    [0.06, 0.56, 1.06, 1.56, 2.08].forEach((y) => boks(g, 1.5, 0.04, 0.45, tre, 0, y, -0.02));
+    for (let h = 0; h < 4; h++) {
+      let x = -0.67;
+      while (x < 0.6) {
+        const bb = 0.06 + Math.random() * 0.05, bh = 0.26 + Math.random() * 0.12, i = (hull[h] || []).find(([a, b]) => x + bb > a && x < b);
+        if (i) { x = i[1]; continue; }
+        boks(g, bb, bh, 0.26, BOKFARGER[tilfeldig(BOKFARGER.length)], x + bb / 2, 0.08 + h * 0.5 + bh / 2, -0.02);
+        x += bb + 0.008;
+      }
+    }
+    return { radius: 0.85, hoyde: 2.2, boks: [0.76, 0.25] };
+  }
+  BYGG.bokhylle = (g, f) => lagBokhylle(g, f, []);
+  /* ---------------------------------------------------------------
+     Små ting til zoomstedene. Alle står på y = 0, med forsiden mot +z.
+     «y» i zoom-steder.js løfter dem til bordet, hylla eller kista.
+     --------------------------------------------------------------- */
+  const GULL = { metalness: .6, roughness: .35 }, METALL = { metalness: .7, roughness: .3 }, GLASS = { transparent: true, opacity: .45, roughness: .1 };
+  // Tegnet flate (tekst og bilder). liggende = ligger på bordet, ellers vendt mot +z
+  function tegnflate(g, b, h, x, y, z, liggende, tegn) {
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(b, h), new THREE.MeshStandardMaterial({ roughness: .9, map: lerret(256, Math.round(256 * h / b), tegn) }));
+    if (liggende) m.rotation.x = -Math.PI / 2;
+    m.position.set(x, y, z); g.add(m); return m;
+  }
+  const papir = (farge, strek, linjer) => (c, w, h) => { c.fillStyle = farge; c.fillRect(0, 0, w, h); c.fillStyle = strek; const n = linjer || 6; for (let i = 0; i < n; i++) c.fillRect(w * .1, h * (.14 + i * .76 / n), w * (i === n - 1 ? .4 : .8), Math.max(2, h * .025)); };
+  const under = (g, fn) => { const u = new THREE.Group(); fn(u); g.add(u); return u; };
+  const liggSyl = (g, r, l, farge, x, y, z, ekstra) => { const s = syl(g, r, r, l, farge, x, y, z, 16, ekstra); s.rotation.z = Math.PI / 2; return s; };
+  const torus = (g, r, t, farge, x, y, z, ekstra, bue) => { const m = new THREE.Mesh(new THREE.TorusGeometry(r, t, 10, 32, bue || Math.PI * 2), mat(farge, ekstra)); m.position.set(x, y, z); g.add(m); return m; };
+  const liten = (radius, hoyde) => ({ radius, hoyde, liten: true });
+  function flatForm(g, punkter, tykk, farge, y, ekstra) {      // en flat form klippet ut av punkter [x, z]
+    const f = new THREE.Shape(punkter.map(([x, z]) => new THREE.Vector2(x, -z)));
+    const m = new THREE.Mesh(new THREE.ExtrudeGeometry(f, { depth: tykk, bevelEnabled: false }), mat(farge, ekstra)); m.rotation.x = -Math.PI / 2; m.position.y = y; g.add(m); return m;
+  }
+
+  function saksform(g, f, S, blad) { const u = under(g, (q) => { [-1, 1].forEach((s) => { const a = under(q, (b) => { boks(b, 0.016, blad, 0.008, "#c9ced6", 0, blad / 2, s * 0.004, METALL); boks(b, 0.014, 0.06, 0.012, f, 0, -0.03, 0); torus(b, 0.022, 0.008, f, s * 0.008, -0.078, 0); }); a.rotation.z = s * 0.24; }); syl(q, 0.007, 0.007, 0.022, "#555", 0, 0, 0, 10).rotation.x = Math.PI / 2; }); u.scale.setScalar(S); return u; }
+  function brevkort(g, tegn, farge, b, h) { boks(g, b, h, 0.008, farge, 0, h / 2, 0); tegnflate(g, b, h, 0, h / 2, 0.005, false, tegn); }
+
+  Object.assign(BYGG, {
+    // ---- på bord og pulter
+    bordlampe(g, f) {
+      syl(g, 0.08, 0.1, 0.03, "#333", 0, 0.015, 0); syl(g, 0.015, 0.015, 0.35, "#333", 0, 0.18, 0);
+      syl(g, 0.05, 0.12, 0.12, f || "#2fa84f", 0, 0.36, 0, 16, { emissive: "#225522" });
+      return liten(0.12, 0.43);
+    },
+    ark(g, f) { boks(g, 0.3, 0.004, 0.22, f || "#fdfbf2", 0, 0.002, 0); tegnflate(g, 0.29, 0.21, 0, 0.005, 0, true, papir(f || "#fdfbf2", "#8a8f9c", 6)); return liten(0.16, 0.03); },
+    eple(g, f) {
+      const e = kule(g, 0.055, f || "#c62828", 0, 0.052, 0); e.scale.y = 0.92; syl(g, 0.005, 0.005, 0.035, "#5a3a22", 0, 0.112, 0, 6);
+      const b = kule(g, 0.02, "#3f9b4a", 0.022, 0.116, 0); b.scale.set(1.2, 0.25, 0.6); return liten(0.06, 0.13);
+    },
+    rettebunke(g) {
+      for (let i = 0; i < 7; i++) boks(g, 0.2, 0.006, 0.27, i % 2 ? "#ffffff" : "#e9edf2", (i % 3 - 1) * 0.006, 0.004 + i * 0.007, 0).rotation.y = (i % 4 - 1.5) * 0.05;
+      const t = tegnflate(g, 0.19, 0.26, 0, 0.052, 0, true, (c, w, h) => { papir("#ffffff", "#8a8f9c", 9)(c, w, h); c.strokeStyle = "#d32f2f"; c.lineWidth = 12; c.beginPath(); c.moveTo(w * .55, h * .72); c.lineTo(w * .67, h * .84); c.lineTo(w * .9, h * .58); c.stroke(); }); t.rotation.z = 0.05;
+      return liten(0.15, 0.07);
+    },
+    laererbok(g, f) {
+      const r = under(g, (u) => { boks(u, 0.2, 0.045, 0.27, "#fdfbf2", 0.004, 0.026, 0); boks(u, 0.212, 0.008, 0.28, f || "#8e2f5c", 0, 0.052, 0); boks(u, 0.212, 0.008, 0.28, f || "#8e2f5c", 0, 0.004, 0); boks(u, 0.01, 0.056, 0.28, f || "#8e2f5c", -0.103, 0.028, 0); boks(u, 0.12, 0.002, 0.05, "#f2c230", 0, 0.057, -0.06); });
+      r.rotation.y = 0.25; return liten(0.15, 0.07);
+    },
+    skrivebok(g, f) { const r = under(g, (u) => { boks(u, 0.15, 0.012, 0.2, "#ffffff", 0.003, 0.007, 0); boks(u, 0.155, 0.004, 0.205, f || "#e85d75", 0, 0.015, 0); boks(u, 0.09, 0.001, 0.05, "#ffffff", 0.01, 0.018, -0.04); }); r.rotation.y = -0.2; return liten(0.1, 0.03); },
+    kalkulator(g, f) {
+      boks(g, 0.09, 0.018, 0.15, f || "#2b2f36", 0, 0.009, 0); boks(g, 0.07, 0.002, 0.03, "#b9d8b0", 0, 0.019, -0.048);
+      for (let r = 0; r < 4; r++) for (let k = 0; k < 3; k++) boks(g, 0.017, 0.006, 0.014, k === 2 ? "#f39c12" : "#e6e9ec", -0.024 + k * 0.024, 0.02, -0.012 + r * 0.022);
+      return liten(0.08, 0.03);
+    },
+    // ---- på oppslagstavla (vendt utover, midtpunkt i y = 0)
+    timeplan(g) {
+      tegnflate(g, 0.42, 0.34, 0, 0, 0.004, false, (c, w, h) => { c.fillStyle = "#ffffff"; c.fillRect(0, 0, w, h); const f = ["#a5d6f7", "#fff59d", "#c5e1a5", "#f8bbd0", "#ffcc80"]; for (let r = 0; r < 5; r++) for (let k = 0; k < 5; k++) { c.fillStyle = r ? f[(r * 2 + k) % 5] : "#37474f"; c.fillRect(w * (.04 + k * .187), h * (.05 + r * .185), w * .17, h * .16); } });
+      [-0.18, 0.18].forEach((x) => kule(g, 0.014, "#d93a3a", x, 0.15, 0.01)); return liten(0.22, 0.2);
+    },
+    klassebilde(g) {
+      boks(g, 0.38, 0.28, 0.012, "#6b4226", 0, 0, 0);
+      tegnflate(g, 0.34, 0.24, 0, 0, 0.008, false, (c, w, h) => { c.fillStyle = "#9fd0ee"; c.fillRect(0, 0, w, h); c.fillStyle = "#6fae5a"; c.fillRect(0, h * .78, w, h); const t = ["#c0392b", "#2980b9", "#f39c12", "#8e44ad", "#16a085", "#e67e22"], s = ["#f1c9a5", "#8d5a3a", "#e0ac7e", "#5c3a24"]; [[.36, 5], [.6, 6]].forEach(([y, n], r) => { for (let i = 0; i < n; i++) { const x = w * (.5 + (i - (n - 1) / 2) * .145); c.fillStyle = t[(i + r * 2) % 6]; c.beginPath(); c.ellipse(x, h * (y + .24), w * .055, h * .16, 0, 0, 7); c.fill(); c.fillStyle = s[(i * 3 + r) % 4]; c.beginPath(); c.arc(x, h * y, w * .038, 0, 7); c.fill(); } }); });
+      return liten(0.2, 0.16);
+    },
+    huskelapp(g, f) { const l = under(g, (u) => tegnflate(u, 0.24, 0.24, 0, 0, 0.004, false, papir(f || "#ffe95c", "#6b6335", 4))); l.rotation.z = 0.09; kule(g, 0.016, "#2f6fd6", 0, 0.095, 0.012); return liten(0.14, 0.14); },
+    // ---- i bokhyller og skap
+    ugle(g, f) {
+      const b = f || "#c9b18a";
+      kule(g, 0.09, b, 0, 0.09, 0).scale.set(1, 1.15, 0.9); kule(g, 0.075, b, 0, 0.225, 0);
+      [-1, 1].forEach((s) => { kule(g, 0.03, "#ffffff", s * 0.032, 0.235, 0.055); kule(g, 0.014, "#1a1a1a", s * 0.032, 0.235, 0.083); syl(g, 0.001, 0.02, 0.05, b, s * 0.045, 0.3, 0, 8); kule(g, 0.05, "#a88d62", s * 0.075, 0.1, 0).scale.set(0.5, 1.2, 0.9); });
+      syl(g, 0.001, 0.014, 0.035, "#e0a030", 0, 0.212, 0.08, 8).rotation.x = Math.PI * 0.6;
+      return liten(0.1, 0.33);
+    },
+    timeglass(g, f) {
+      const t = f || "#b98a4a"; [0.012, 0.29].forEach((y) => syl(g, 0.085, 0.085, 0.024, t, 0, y, 0));
+      [[-0.068, 0], [0.068, 0], [0, -0.068]].forEach(([x, z]) => syl(g, 0.007, 0.007, 0.27, t, x, 0.15, z, 8));
+      syl(g, 0.01, 0.055, 0.125, "#d8f0ff", 0, 0.087, 0, 16, GLASS); syl(g, 0.055, 0.01, 0.125, "#d8f0ff", 0, 0.213, 0, 16, GLASS);
+      syl(g, 0.006, 0.045, 0.06, "#f2c14e", 0, 0.055, 0, 16); syl(g, 0.03, 0.006, 0.05, "#f2c14e", 0, 0.178, 0, 16);
+      return liten(0.09, 0.31);
+    },
+    skrin(g, f) { boks(g, 0.26, 0.13, 0.17, f || "#7a3e6b", 0, 0.065, 0); boks(g, 0.28, 0.03, 0.19, variasjon(f || "#944c82", 0), 0, 0.145, 0); boks(g, 0.045, 0.05, 0.02, "#d4a73a", 0, 0.115, 0.092, GULL); return liten(0.14, 0.17); },
+    atlas(g, f) { const b = under(g, (u) => { boks(u, 0.25, 0.33, 0.04, f || "#e9dcc0", 0, 0.165, 0); kule(u, 0.075, "#2f8fbf", 0, 0.19, 0.012).scale.z = 0.25; boks(u, 0.15, 0.018, 0.004, "#7a5a2b", 0, 0.065, 0.022); }); b.rotation.x = -0.14; return liten(0.13, 0.35); },
+    ordbok(g, f) { const b = under(g, (u) => { boks(u, 0.25, 0.32, 0.06, f || "#1f4e79", 0, 0.16, 0); tegnflate(u, 0.2, 0.12, 0, 0.2, 0.0315, false, (c, w, h) => { c.fillStyle = "#f2c230"; c.fillRect(0, 0, w, h); c.fillStyle = "#1b2a3a"; c.font = "bold " + Math.round(h * .72) + "px sans-serif"; c.textAlign = "center"; c.fillText("A–Z", w / 2, h * .76); }); }); b.rotation.x = -0.14; return liten(0.13, 0.35); },
+    pokal(g, f) {
+      const c = f || "#e0b03a"; boks(g, 0.12, 0.05, 0.12, "#3a2414", 0, 0.025, 0); syl(g, 0.012, 0.03, 0.07, c, 0, 0.085, 0, 16, GULL); syl(g, 0.085, 0.025, 0.14, c, 0, 0.19, 0, 20, GULL);
+      [-1, 1].forEach((s) => { torus(g, 0.045, 0.009, c, s * 0.085, 0.2, 0, GULL); }); return liten(0.12, 0.28);
+    },
+    blyantholder(g, f) {
+      syl(g, 0.06, 0.055, 0.13, f || "#2f6fd6", 0, 0.065, 0, 20);
+      [["#f2c230", -0.025, 0.12], ["#d93a3a", 0.02, -0.14], ["#2fa84f", 0.0, 0.02], ["#8e44ad", 0.035, -0.05]].forEach(([c, x, v], i) => { const p = under(g, (u) => { syl(u, 0.009, 0.009, 0.17, c, 0, 0.17, 0, 6); syl(u, 0.001, 0.009, 0.025, "#f0d9a0", 0, 0.267, 0, 6); }); p.position.set(x, 0, (i % 2) * 0.02 - 0.01); p.rotation.z = v; });
+      return liten(0.09, 0.29);
+    },
+    syreflaske(g, f) {
+      syl(g, 0.07, 0.07, 0.17, f || "#7a4a1c", 0, 0.085, 0, 20, { transparent: true, opacity: .88, roughness: .2 }); syl(g, 0.025, 0.07, 0.05, f || "#7a4a1c", 0, 0.195, 0, 20, { roughness: .2 }); syl(g, 0.03, 0.03, 0.04, "#1d1f27", 0, 0.24, 0);
+      const e = under(g, (u) => tegnflate(u, 0.085, 0.085, 0, 0, 0, false, (c, w, h) => { c.fillStyle = "#ffffff"; c.fillRect(0, 0, w, h); c.strokeStyle = "#d32f2f"; c.lineWidth = 16; c.beginPath(); c.moveTo(w / 2, 28); c.lineTo(w - 28, h / 2); c.lineTo(w / 2, h - 28); c.lineTo(28, h / 2); c.closePath(); c.stroke(); c.fillStyle = "#111"; c.font = "bold 110px sans-serif"; c.textAlign = "center"; c.fillText("!", w / 2, h * .65); })); e.position.set(0, 0.09, 0.072);
+      return liten(0.09, 0.27);
+    },
+    saltglass(g, f) { syl(g, 0.075, 0.075, 0.17, "#d8f0ff", 0, 0.085, 0, 20, GLASS); syl(g, 0.066, 0.066, 0.1, "#ffffff", 0, 0.055, 0, 20); syl(g, 0.08, 0.08, 0.035, f || "#2f6fd6", 0, 0.187, 0, 20); const s = tegnflate(g, 0.09, 0.05, 0, 0.09, 0.078, false, (c, w, h) => { c.fillStyle = "#fffdf0"; c.fillRect(0, 0, w, h); c.fillStyle = "#1d1f27"; c.font = "bold 90px sans-serif"; c.textAlign = "center"; c.fillText("NaCl", w / 2, h * .7); }); return liten(0.09, 0.21); },
+    hjertemodell(g, f) {
+      const r = f || "#c62839"; syl(g, 0.07, 0.08, 0.025, "#2b2f36", 0, 0.013, 0); syl(g, 0.008, 0.008, 0.07, "#ccc", 0, 0.055, 0, 8, METALL);
+      const h = under(g, (u) => { kule(u, 0.06, r, -0.03, 0.05, 0); kule(u, 0.06, r, 0.033, 0.05, 0); const k = syl(u, 0.082, 0.008, 0.12, r, 0, -0.02, 0, 20); k.scale.z = 0.75; const a = syl(u, 0.018, 0.018, 0.08, "#e57373", 0.015, 0.12, 0, 12); a.rotation.z = -0.25; const b = syl(u, 0.016, 0.016, 0.07, "#3f63b5", -0.03, 0.115, 0, 12); b.rotation.z = 0.25; }); h.position.y = 0.155; h.rotation.z = 0.12;
+      return liten(0.1, 0.32);
+    },
+    sprayflaske(g, f) { syl(g, 0.055, 0.06, 0.17, f || "#4fb3e8", 0, 0.085, 0, 18, { roughness: .4 }); syl(g, 0.02, 0.055, 0.04, f || "#4fb3e8", 0, 0.19, 0, 18); boks(g, 0.035, 0.05, 0.035, "#f4f4f4", 0, 0.235, 0); boks(g, 0.09, 0.025, 0.03, "#f4f4f4", -0.035, 0.265, 0); boks(g, 0.012, 0.045, 0.02, "#d93a3a", -0.035, 0.23, 0).rotation.z = 0.4; return liten(0.09, 0.29); },
+    medalje(g, f) {   // henger på et lite stativ
+      boks(g, 0.14, 0.02, 0.07, "#3a2414", 0, 0.01, 0); boks(g, 0.012, 0.23, 0.012, "#3a2414", 0, 0.12, -0.02); boks(g, 0.1, 0.012, 0.012, "#3a2414", 0, 0.235, -0.01);
+      [-1, 1].forEach((s) => { boks(g, 0.02, 0.12, 0.004, s < 0 ? "#d93a3a" : "#2f6fd6", s * 0.02, 0.175, 0.002).rotation.z = s * 0.28; });
+      const m = syl(g, 0.045, 0.045, 0.012, f || "#e0b03a", 0, 0.085, 0.008, 28, GULL); m.rotation.x = Math.PI / 2; const i = syl(g, 0.03, 0.03, 0.014, "#c08d20", 0, 0.085, 0.008, 28, GULL); i.rotation.x = Math.PI / 2; return liten(0.09, 0.26);
+    },
+    forstehjelpsskrin(g, f) { boks(g, 0.3, 0.19, 0.1, f || "#2e9e4f", 0, 0.095, 0); boks(g, 0.1, 0.03, 0.004, "#ffffff", 0, 0.1, 0.053); boks(g, 0.03, 0.1, 0.004, "#ffffff", 0, 0.1, 0.053); torus(g, 0.035, 0.008, "#1d1f27", 0, 0.19, 0, null, Math.PI); return liten(0.16, 0.24); },
+    malerpensel(g, f) {   // ligger på en malingsboks
+      syl(g, 0.075, 0.075, 0.14, "#f1ead8", 0, 0.07, 0, 24); syl(g, 0.0765, 0.0765, 0.07, f || "#e8622c", 0, 0.065, 0, 24); syl(g, 0.069, 0.069, 0.004, f || "#e8622c", 0, 0.142, 0, 24);
+      const p = under(g, (u) => { liggSyl(u, 0.012, 0.15, "#d8a35a", 0.07, 0, 0); boks(u, 0.03, 0.022, 0.06, "#aab", -0.02, 0, 0, METALL); boks(u, 0.06, 0.018, 0.058, f || "#e8622c", -0.063, 0, 0); }); p.position.set(0, 0.165, 0.02); p.rotation.y = 0.35; return liten(0.13, 0.2);
+    },
+    teiprull(g, f) { const t = torus(g, 0.062, 0.024, f || "#c9a15a", 0, 0.085, 0, { roughness: .3 }); t.scale.z = 1.5; torus(g, 0.045, 0.008, "#8a6a45", 0, 0.085, 0.02); return liten(0.1, 0.18); },
+    lyspaere(g, f) { const e = boks(g, 0.13, 0.05, 0.13, "#3f63b5", 0, 0.025, 0); kule(g, 0.055, f || "#fff3b8", 0, 0.165, 0, { emissive: "#ffcf4a", emissiveIntensity: .5 }); syl(g, 0.045, 0.026, 0.045, f || "#fff3b8", 0, 0.115, 0, 18, { emissive: "#ffcf4a", emissiveIntensity: .4 }); syl(g, 0.026, 0.024, 0.045, "#aab0b8", 0, 0.072, 0, 16, METALL); return liten(0.09, 0.23); },
+    // ---- i kister og kasser (sett ovenfra)
+    kartrull(g, f) { const r = under(g, (u) => { liggSyl(u, 0.04, 0.3, f || "#ecd9ae", 0, 0.04, 0); [-0.152, 0.152].forEach((x) => liggSyl(u, 0.024, 0.004, "#a8895a", x, 0.04, 0)); liggSyl(u, 0.043, 0.03, "#b3262e", 0, 0.04, 0); }); r.rotation.y = 0.5; return liten(0.13, 0.1); },
+    pengepung(g, f) { const b = f || "#a9743c"; kule(g, 0.095, b, 0, 0.075, 0).scale.set(1, 0.85, 1); syl(g, 0.055, 0.03, 0.05, b, 0, 0.175, 0); syl(g, 0.036, 0.036, 0.016, "#f0d9a0", 0, 0.152, 0); return liten(0.1, 0.2); },
+    lupe(g, f) { const r = under(g, (u) => { torus(u, 0.075, 0.012, f || "#d4a73a", 0, 0.02, -0.05, GULL).rotation.x = Math.PI / 2; syl(u, 0.072, 0.072, 0.008, "#cfeaff", 0, 0.02, -0.05, 24, GLASS); boks(u, 0.026, 0.024, 0.14, "#3a2414", 0, 0.02, 0.105); }); r.rotation.y = -0.6; return liten(0.13, 0.05); },
+    mynter(g, f) { const p = [[0, 0, 5], [-0.065, 0.03, 3], [0.06, 0.045, 4], [0.03, -0.065, 2], [-0.045, -0.055, 1], [-0.02, 0.085, 1]]; p.forEach(([x, z, n]) => { for (let i = 0; i < n; i++) syl(g, 0.036, 0.036, 0.011, i % 2 ? "#c9962a" : (f || "#f0c24a"), x + (i % 2) * 0.004, 0.006 + i * 0.013, z, 20, GULL); }); return liten(0.12, 0.08); },
+    krone(g, f) {
+      const c = f || "#f0c24a"; const b = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.095, 0.06, 32, 1, true), new THREE.MeshStandardMaterial({ color: c, metalness: .6, roughness: .35, side: THREE.DoubleSide })); b.position.y = 0.03; g.add(b);
+      for (let i = 0; i < 8; i++) { const v = i / 8 * Math.PI * 2, x = Math.sin(v) * 0.1, z = Math.cos(v) * 0.1; const t = syl(g, 0.002, 0.03, 0.07, c, x, 0.09, z, 4, GULL); t.rotation.y = v; kule(g, 0.013, ["#d93a3a", "#2f6fd6"][i % 2], x, 0.13, z); kule(g, 0.013, ["#2fa84f", "#d93a3a"][i % 2], Math.sin(v + .39) * 0.102, 0.03, Math.cos(v + .39) * 0.102); }
+      return liten(0.12, 0.15);
+    },
+    tau(g, f) { const c = f || "#cfae72"; for (let i = 0; i < 3; i++) { torus(g, 0.085 - i * 0.004, 0.018, i % 2 ? c : variasjon(c, -0.08), 0, 0.018 + i * 0.03, 0).rotation.x = Math.PI / 2; } liggSyl(g, 0.016, 0.09, c, 0.09, 0.02, 0.08).rotation.y = 0.6; return liten(0.13, 0.11); },
+    handlykt(g, f) { boks(g, 0.13, 0.025, 0.13, f || "#3a3a3a", 0, 0.013, 0); boks(g, 0.095, 0.15, 0.095, "#ffe9a8", 0, 0.1, 0, { emissive: "#ffb347", emissiveIntensity: .8 }); [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([x, z]) => boks(g, 0.012, 0.15, 0.012, f || "#3a3a3a", x * 0.052, 0.1, z * 0.052)); syl(g, 0.03, 0.09, 0.05, f || "#3a3a3a", 0, 0.2, 0, 4).rotation.y = Math.PI / 4; torus(g, 0.03, 0.006, f || "#3a3a3a", 0, 0.24, 0); return liten(0.1, 0.28); },
+    hestesko(g, f) { const m = torus(g, 0.08, 0.02, f || "#8f98a3", 0, 0.02, 0, METALL, Math.PI * 1.45); m.rotation.x = -Math.PI / 2; m.rotation.z = -Math.PI * 0.225; m.scale.z = 0.6; for (let i = 0; i < 6; i++) { const v = -Math.PI * 0.12 + i * Math.PI * 0.248; kule(g, 0.006, "#2b2f36", Math.cos(v) * 0.08, 0.034, -Math.sin(v) * 0.08); } return liten(0.11, 0.05); },
+    rommat(g, f) { [[-0.045, 0.1, "#d9dee4"], [0.05, -0.15, "#d9dee4"]].forEach(([x, v, c], i) => { const p = under(g, (u) => { boks(u, 0.1, 0.035, 0.16, c, 0, 0.02, 0, { metalness: .5, roughness: .4 }); tegnflate(u, 0.075, 0.09, 0, 0.039, 0.01, true, (k, w, h) => { k.fillStyle = i ? "#7bb661" : (f || "#e8622c"); k.fillRect(0, 0, w, h); k.fillStyle = "#fff"; k.font = "bold 60px sans-serif"; k.textAlign = "center"; k.fillText(i ? "PEAS" : "PIZZA", w / 2, h * .58); }); }); p.position.x = x * 1.25; p.rotation.y = v; }); return liten(0.13, 0.06); },
+    krystall(g, f) { const c = f || "#8f5bff"; [[0, 0, 0.2, 0.04, 0, 0], [0.055, 0.02, 0.13, 0.028, -0.35, 0.1], [-0.05, 0.03, 0.12, 0.027, 0.4, 0.15], [0.01, -0.05, 0.1, 0.024, 0.05, -0.45]].forEach(([x, z, h, r, vz, vx]) => { const u = under(g, (q) => { syl(q, r, r * 0.8, h * 0.7, c, 0, h * 0.35, 0, 6, { emissive: c, emissiveIntensity: .35, roughness: .15 }); syl(q, 0.001, r, h * 0.3, c, 0, h * 0.85, 0, 6, { emissive: c, emissiveIntensity: .5, roughness: .15 }); }); u.position.set(x, 0, z); u.rotation.set(vx, 0, vz); }); return liten(0.11, 0.21); },
+    energicelle(g, f) { const c = f || "#4fe08a"; syl(g, 0.055, 0.06, 0.035, "#4c566a", 0, 0.018, 0, 20, METALL); syl(g, 0.042, 0.042, 0.13, c, 0, 0.1, 0, 20, { emissive: c, emissiveIntensity: .8, transparent: true, opacity: .85 }); syl(g, 0.055, 0.055, 0.03, "#4c566a", 0, 0.18, 0, 20, METALL); syl(g, 0.018, 0.018, 0.02, "#d8dee9", 0, 0.205, 0, 12, METALL); return liten(0.09, 0.22); },
+    skiftenokkel(g, f) { const r = under(g, (u) => { boks(u, 0.022, 0.012, 0.13, f || "#aab3bd", 0, 0.008, 0.015, METALL); const k = torus(u, 0.02, 0.01, f || "#aab3bd", 0, 0.009, -0.066, METALL, Math.PI * 1.5); k.rotation.x = -Math.PI / 2; k.rotation.z = Math.PI * 0.75; torus(u, 0.013, 0.008, f || "#aab3bd", 0, 0.009, 0.088, METALL).rotation.x = Math.PI / 2; }); r.rotation.y = 0.35; return liten(0.075, 0.03); },
+    skrutrekker(g, f) { const r = under(g, (u) => { const h = syl(u, 0.016, 0.014, 0.075, f || "#f2c230", 0, 0.018, 0.045, 8); h.rotation.x = Math.PI / 2; const s = syl(u, 0.005, 0.005, 0.1, "#c9ced6", 0, 0.018, -0.04, 8, METALL); s.rotation.x = Math.PI / 2; boks(u, 0.014, 0.004, 0.015, "#c9ced6", 0, 0.018, -0.092, METALL); }); r.rotation.y = -0.35; return liten(0.075, 0.04); },
+    maleband(g, f) { boks(g, 0.075, 0.045, 0.07, f || "#f2c230", 0, 0.023, 0); const s = syl(g, 0.026, 0.026, 0.004, "#1d1f27", 0, 0.047, 0, 24); boks(g, 0.05, 0.003, 0.018, "#fff7c2", 0.06, 0.006, 0.02); boks(g, 0.004, 0.014, 0.02, "#888", 0.086, 0.006, 0.02); return liten(0.065, 0.06); },
+    miniLykt(g, f) { const r = under(g, (u) => { liggSyl(u, 0.014, 0.09, f || "#d93a3a", 0.02, 0.018, 0); const h = syl(u, 0.022, 0.015, 0.035, f || "#d93a3a", -0.04, 0.018, 0, 16); h.rotation.z = Math.PI / 2; liggSyl(u, 0.02, 0.003, "#fff3b0", -0.059, 0.018, 0, { emissive: "#ffd84a", emissiveIntensity: .8 }); boks(u, 0.018, 0.006, 0.01, "#1d1f27", 0.01, 0.034, 0); }); r.rotation.y = 0.5; return liten(0.07, 0.045); },
+    steinsamling(g) { [["#8f98a3", -0.06, 0.02, 0.042], ["#b0654a", 0.045, 0.045, 0.036], ["#5b8c85", 0.03, -0.05, 0.045], ["#d9c7a0", -0.05, -0.06, 0.03], ["#3b3f4a", 0.09, -0.01, 0.024]].forEach(([c, x, z, r], i) => { const m = new THREE.Mesh(new THREE.DodecahedronGeometry(r, 0), new THREE.MeshStandardMaterial({ color: c, flatShading: true, roughness: .85 })); m.position.set(x, r * 0.7, z); m.scale.y = 0.75; m.rotation.y = i; g.add(m); }); return liten(0.12, 0.08); },
+    sprettert(g, f) { const r = under(g, (u) => { const t = f || "#8b5a2b"; liggSyl(u, 0.014, 0.12, t, 0, 0.016, 0.06).rotation.set(0, Math.PI / 2, Math.PI / 2); [-1, 1].forEach((s) => { const a = syl(u, 0.012, 0.012, 0.1, t, s * 0.03, 0.016, -0.035, 10); a.rotation.set(Math.PI / 2, 0, s * 0.65); }); [-1, 1].forEach((s) => boks(u, 0.01, 0.006, 0.11, "#d93a3a", s * 0.04, 0.024, -0.02).rotation.y = -s * 0.5); boks(u, 0.04, 0.01, 0.03, "#3a2414", 0, 0.026, 0.035); }); r.rotation.y = 0.3; return liten(0.11, 0.05); },
+    hermetikk(g, f) { [[-0.05, 0, "#d93a3a"], [0.055, 0.03, "#2f8f5b"], [0.02, -0.075, "#e8a02c"]].forEach(([x, z, c], i) => { syl(g, 0.045, 0.045, 0.11, "#c9ced6", x, 0.055, z, 22, METALL); syl(g, 0.0462, 0.0462, 0.07, i ? c : (f || c), x, 0.055, z, 22); }); return liten(0.12, 0.12); },
+    redningsboye(g, f) { for (let i = 0; i < 8; i++) { const t = torus(g, 0.09, 0.028, i % 2 ? "#ffffff" : (f || "#e8622c"), 0, 0.028, 0, null, Math.PI / 4); t.rotation.x = -Math.PI / 2; t.rotation.z = i * Math.PI / 4; } return liten(0.13, 0.06); },
+    // ---- i skuret, på benker og i postkassa
+    hansker(g, f) { [-1, 1].forEach((s) => { const u = under(g, (q) => { const c = f || "#e8a33d"; boks(q, 0.075, 0.09, 0.025, c, 0, 0.09, 0); boks(q, 0.085, 0.045, 0.032, variasjon(c, -0.2), 0, 0.022, 0); for (let i = 0; i < 4; i++) syl(q, 0.009, 0.0095, 0.06, c, -0.028 + i * 0.0187, 0.16 + (i === 1 || i === 2 ? 0.008 : 0), 0, 10); const t = syl(q, 0.01, 0.012, 0.055, c, s * 0.048, 0.105, 0, 10); t.rotation.z = -s * 0.6; }); u.position.set(s * 0.055, 0, s * 0.012); u.rotation.x = -0.12; u.rotation.z = -s * 0.06; }); return liten(0.12, 0.2); },
+    froposer(g) { [["#f2c230", "#e8622c", -0.07, -0.12], ["#8fd0f0", "#d9487d", 0.07, 0.1]].forEach(([b, bl, x, v]) => { const u = under(g, (q) => { boks(q, 0.12, 0.17, 0.012, b, 0, 0.085, 0); tegnflate(q, 0.118, 0.165, 0, 0.085, 0.0075, false, (c, w, h) => { c.fillStyle = b; c.fillRect(0, 0, w, h); c.fillStyle = "#3f9b4a"; c.fillRect(w * .47, h * .5, w * .06, h * .4); c.fillStyle = bl; for (let i = 0; i < 6; i++) { c.beginPath(); c.arc(w / 2 + Math.cos(i * 1.047) * 45, h * .42 + Math.sin(i * 1.047) * 45, 32, 0, 7); c.fill(); } c.fillStyle = "#fff3b0"; c.beginPath(); c.arc(w / 2, h * .42, 26, 0, 7); c.fill(); }); }); u.position.x = x; u.rotation.x = -0.15; u.rotation.z = v * 0.5; }); return liten(0.14, 0.19); },
+    hagesaks(g, f) { const u = saksform(g, f || "#d93a3a", 1.15, 0.1); u.position.set(0, 0.12, 0); u.rotation.x = -0.12; return liten(0.09, 0.25); },
+    saks(g, f) { const u = saksform(g, f || "#2f8fd6", 1.1, 0.12); u.position.set(0, 0.115, 0); u.rotation.x = -0.12; return liten(0.09, 0.25); },
+    avis(g) { const r = under(g, (u) => { boks(u, 0.27, 0.018, 0.2, "#e9e6dc", 0, 0.009, 0); tegnflate(u, 0.265, 0.195, 0, 0.019, 0, true, (c, w, h) => { c.fillStyle = "#f1eee4"; c.fillRect(0, 0, w, h); c.fillStyle = "#1d1f27"; c.font = "bold 44px serif"; c.textAlign = "center"; c.fillText("THE NEWS", w / 2, 46); c.fillRect(12, 58, w - 24, 4); c.fillStyle = "#8a8f9c"; c.fillRect(14, 72, w * .42, h * .42); for (let i = 0; i < 9; i++) c.fillRect(w * .52, 74 + i * 12, w * .42, 5); for (let i = 0; i < 2; i++) c.fillRect(14, h * .84 + i * 12, w * .42, 5); }); }); r.rotation.y = 0.2; return liten(0.17, 0.04); },
+    solhatt(g, f) { const c = f || "#e8cf8a"; syl(g, 0.15, 0.155, 0.014, c, 0, 0.01, 0, 32); syl(g, 0.065, 0.085, 0.085, c, 0, 0.055, 0, 24); kule(g, 0.066, c, 0, 0.095, 0).scale.y = 0.35; syl(g, 0.084, 0.088, 0.024, "#d9487d", 0, 0.028, 0, 24); return liten(0.16, 0.13); },
+    termos(g, f) { syl(g, 0.045, 0.045, 0.19, f || "#2f7a5b", 0, 0.095, 0, 20, { metalness: .4, roughness: .4 }); syl(g, 0.047, 0.047, 0.015, "#c9ced6", 0, 0.19, 0, 20, METALL); syl(g, 0.034, 0.042, 0.055, "#c9ced6", 0, 0.225, 0, 20, METALL); return liten(0.07, 0.26); },
+    brev(g, f) { brevkort(g, (c, w, h) => { c.fillStyle = f || "#ffffff"; c.fillRect(0, 0, w, h); c.strokeStyle = "#9aa3b0"; c.lineWidth = 5; c.beginPath(); c.moveTo(4, 4); c.lineTo(w / 2, h * .55); c.lineTo(w - 4, 4); c.stroke(); c.strokeRect(3, 3, w - 6, h - 6); c.fillStyle = "#c62839"; c.beginPath(); c.arc(w / 2, h * .55, 20, 0, 7); c.fill(); }, f || "#ffffff", 0.14, 0.095); return liten(0.08, 0.11); },
+    pakke(g, f) { boks(g, 0.12, 0.09, 0.1, f || "#c49a6c", 0, 0.045, 0); boks(g, 0.123, 0.093, 0.02, "#d93a3a", 0, 0.045, 0.0); boks(g, 0.02, 0.093, 0.103, "#d93a3a", 0, 0.045, 0); [-1, 1].forEach((s) => { const l = torus(g, 0.017, 0.006, "#d93a3a", s * 0.017, 0.1, 0); l.rotation.y = 0.3 * s; }); return liten(0.08, 0.13); },
+    postkort(g) { brevkort(g, (c, w, h) => { const gr = c.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, "#ff9a5a"); gr.addColorStop(.6, "#ffd58a"); c.fillStyle = gr; c.fillRect(0, 0, w, h); c.fillStyle = "#fff6c9"; c.beginPath(); c.arc(w * .68, h * .5, 26, 0, 7); c.fill(); c.fillStyle = "#2f8fbf"; c.fillRect(0, h * .6, w, h); c.fillStyle = "#e8cf8a"; c.fillRect(0, h * .84, w, h); c.fillStyle = "#5a3a22"; c.fillRect(w * .2, h * .3, 9, h * .56); c.fillStyle = "#2f7a3a"; for (let i = 0; i < 5; i++) { c.beginPath(); c.ellipse(w * .215 + Math.cos(i * 1.25) * 30, h * .3 + Math.sin(i * 1.25) * 12, 32, 9, i * 1.25, 0, 7); c.fill(); } c.strokeStyle = "#fff"; c.lineWidth = 10; c.strokeRect(0, 0, w, h); }, "#ffffff", 0.14, 0.095); return liten(0.08, 0.11); },
+    vernebriller(g, f) { [-1, 1].forEach((s) => { torus(g, 0.038, 0.009, f || "#2f8fd6", s * 0.045, 0.045, 0.03); const l = syl(g, 0.037, 0.037, 0.004, "#cfeaff", s * 0.045, 0.045, 0.03, 24, GLASS); l.rotation.x = Math.PI / 2; boks(g, 0.007, 0.012, 0.13, f || "#2f8fd6", s * 0.083, 0.05, -0.035); }); boks(g, 0.02, 0.01, 0.01, f || "#2f8fd6", 0, 0.055, 0.03); return liten(0.1, 0.1); },
+    objektglass(g) { const r = under(g, (u) => { [["#d9487d", -0.045], ["#4fb3e8", 0], ["#7bb661", 0.045]].forEach(([c, z], i) => { boks(u, 0.15, 0.005, 0.034, "#dff2fb", 0, 0.004, z, { transparent: true, opacity: .75 }); syl(u, 0.012, 0.012, 0.003, c, 0.01 * (i - 1), 0.008, z, 16); boks(u, 0.03, 0.002, 0.03, "#ffffff", -0.055, 0.0075, z); }); }); r.rotation.y = 0.2; return liten(0.09, 0.03); },
+    petriskal(g, f) { syl(g, 0.075, 0.075, 0.018, "#dff2fb", 0, 0.009, 0, 32, GLASS); syl(g, 0.07, 0.07, 0.008, f || "#f0dca0", 0, 0.008, 0, 32); [[0.02, 0.02, 0.018, "#5b9c5a"], [-0.03, 0.012, 0.013, "#d9487d"], [0.0, -0.035, 0.016, "#5b9c5a"], [0.04, -0.02, 0.009, "#ffffff"], [-0.03, -0.025, 0.008, "#ffffff"]].forEach(([x, z, r, c]) => syl(g, r, r, 0.005, c, x, 0.0135, z, 16)); return liten(0.08, 0.03); },
+    pipette(g, f) { const r = under(g, (u) => { const k = syl(u, 0.009, 0.004, 0.14, "#dff2fb", 0, 0.02, -0.03, 12, GLASS); k.rotation.x = Math.PI / 2; const v = syl(u, 0.007, 0.003, 0.07, "#4fb3e8", 0, 0.02, -0.055, 12); v.rotation.x = Math.PI / 2; const b = kule(u, 0.02, f || "#d93a3a", 0, 0.02, 0.06); b.scale.z = 1.7; }); r.rotation.y = -0.7; return liten(0.09, 0.05); },
+    bunsenbrenner(g, f) { syl(g, 0.06, 0.07, 0.02, "#3b4252", 0, 0.01, 0, 24); syl(g, 0.014, 0.014, 0.15, "#c9a15a", 0, 0.095, 0, 14, GULL); syl(g, 0.02, 0.02, 0.025, "#8a6a45", 0, 0.05, 0, 14); const fl = syl(g, 0.001, 0.018, 0.07, f || "#4f9dff", 0, 0.205, 0, 12, { emissive: "#2f6fff", emissiveIntensity: 1.2, transparent: true, opacity: .85 }); liggSyl(g, 0.008, 0.08, "#e8622c", 0.05, 0.035, 0); return liten(0.08, 0.25); },
+    fruktfat(g) { syl(g, 0.15, 0.09, 0.035, "#c9ced6", 0, 0.02, 0, 32, METALL); [["#c62828", -0.055, 0.02], ["#e8a02c", 0.05, 0.035], ["#7bb661", 0.0, -0.055]].forEach(([c, x, z]) => kule(g, 0.046, c, x, 0.075, z)); for (let i = 0; i < 9; i++) kule(g, 0.02, "#6a3fa0", 0.075 + (i % 3) * 0.02 - 0.01, 0.06 + Math.floor(i / 3) * 0.022, -0.03 + (i % 2) * 0.025); return liten(0.16, 0.14); },
+    segllapp(g, f) { const r = under(g, (u) => { boks(u, 0.2, 0.008, 0.14, f || "#ecd9ae", 0, 0.005, 0); tegnflate(u, 0.198, 0.138, 0, 0.0095, 0, true, (c, w, h) => { c.fillStyle = f || "#ecd9ae"; c.fillRect(0, 0, w, h); c.strokeStyle = "#a8895a"; c.lineWidth = 4; c.beginPath(); c.moveTo(0, 0); c.lineTo(w / 2, h * .6); c.lineTo(w, 0); c.stroke(); }); syl(u, 0.022, 0.022, 0.008, "#b3262e", 0, 0.013, 0.012, 20); }); r.rotation.y = -0.15; return liten(0.12, 0.03); },
+    kartark(g) { const r = under(g, (u) => { boks(u, 0.3, 0.004, 0.2, "#e2cd98", 0, 0.003, 0); [-0.152, 0.152].forEach((x) => { const s = syl(u, 0.012, 0.012, 0.2, "#d3ba80", x, 0.012, 0, 12); s.rotation.x = Math.PI / 2; }); tegnflate(u, 0.29, 0.195, 0, 0.006, 0, true, (c, w, h) => { c.fillStyle = "#ecd9ae"; c.fillRect(0, 0, w, h); c.fillStyle = "#9bbf87"; c.beginPath(); c.ellipse(w * .35, h * .45, 62, 40, .3, 0, 7); c.fill(); c.beginPath(); c.ellipse(w * .76, h * .62, 38, 28, -.4, 0, 7); c.fill(); c.strokeStyle = "#7a5a2b"; c.lineWidth = 5; c.setLineDash([14, 10]); c.beginPath(); c.moveTo(w * .22, h * .35); c.quadraticCurveTo(w * .5, h * .95, w * .76, h * .6); c.stroke(); c.setLineDash([]); c.strokeStyle = "#c62839"; c.lineWidth = 9; c.beginPath(); c.moveTo(w * .71, h * .52); c.lineTo(w * .81, h * .7); c.moveTo(w * .81, h * .52); c.lineTo(w * .71, h * .7); c.stroke(); }); }); return liten(0.17, 0.03); },
+    kortstokk(g, f) { boks(g, 0.065, 0.028, 0.095, "#ffffff", -0.03, 0.014, -0.01); [-0.25, 0.05, 0.35].forEach((v, i) => { const u = under(g, (q) => tegnflate(q, 0.065, 0.095, 0, 0, 0, true, (c, w, h) => { c.fillStyle = "#fff"; c.fillRect(0, 0, w, h); c.strokeStyle = "#bbb"; c.lineWidth = 6; c.strokeRect(3, 3, w - 6, h - 6); const r = i !== 1; c.fillStyle = r ? "#d32f2f" : "#1d1f27"; c.font = "bold 90px serif"; c.textAlign = "center"; c.fillText("A", 52, 88); c.font = "170px serif"; c.fillText(["♥", "♠", "♦"][i], w / 2, h * .66); })); u.position.set(0.035 + i * 0.022, 0.03 + i * 0.002, 0.012 + i * 0.006); u.rotation.y = -v; }); return liten(0.1, 0.05); },
+    fuglefjaer(g, f) { const r = under(g, (u) => { flatForm(u, [[0, -0.12], [0.022, -0.085], [0.03, -0.02], [0.022, 0.05], [0.004, 0.075], [-0.004, 0.075], [-0.024, 0.04], [-0.03, -0.03], [-0.018, -0.09]], 0.004, f || "#3f7fd0", 0.004); boks(u, 0.004, 0.005, 0.22, "#ffffff", 0, 0.008, 0.01); }); r.rotation.y = 0.55; return liten(0.1, 0.03); },
+    fjernkontroll(g, f) { boks(g, 0.055, 0.02, 0.16, f || "#2b2f36", 0, 0.01, 0); syl(g, 0.009, 0.009, 0.006, "#d93a3a", 0, 0.022, -0.06, 14); for (let r = 0; r < 4; r++) for (let k = 0; k < 2; k++) boks(g, 0.014, 0.006, 0.01, "#c9ced6", -0.011 + k * 0.022, 0.022, -0.028 + r * 0.022); return liten(0.085, 0.03); },
+    kabel(g, f) { const c = f || "#e8622c"; for (let i = 0; i < 3; i++) torus(g, 0.062 - i * 0.004, 0.0085, c, 0, 0.01 + i * 0.015, 0).rotation.x = Math.PI / 2; boks(g, 0.04, 0.02, 0.024, "#1d1f27", 0.085, 0.012, 0.03).rotation.y = 0.5; return liten(0.09, 0.05); },
+    kritt(g) { boks(g, 0.13, 0.03, 0.1, "#3f63b5", 0, 0.015, 0); boks(g, 0.115, 0.004, 0.085, "#2b3f70", 0, 0.031, 0); [-0.026, 0, 0.026].forEach((z, i) => { liggSyl(g, 0.01, 0.1, ["#ffffff", "#ffe08a", "#ffffff"][i], (i - 1) * 0.005, 0.038, z); }); return liten(0.085, 0.05); },
+    badmintonball(g) { const r = under(g, (u) => { kule(u, 0.022, "#f4e8d0", 0, 0, 0); for (let i = 0; i < 12; i++) { const v = i / 12 * Math.PI * 2, b = boks(u, 0.017, 0.075, 0.002, "#ffffff", Math.sin(v) * 0.031, 0.052, Math.cos(v) * 0.031); b.rotation.order = "YXZ"; b.rotation.y = v; b.rotation.x = 0.33; } torus(u, 0.027, 0.003, "#2fa84f", 0, 0.04, 0).rotation.x = Math.PI / 2; }); r.position.set(-0.03, 0.04, 0.02); r.rotation.set(-0.5, 0, -1.2); return liten(0.075, 0.09); },
+    handkle(g, f) { const c = f || "#4fb3e8"; [0, 1, 2].forEach((i) => boks(g, 0.27 - i * 0.004, 0.026, 0.2 - i * 0.006, i % 2 ? variasjon(c, -0.06) : c, 0, 0.014 + i * 0.028, 0)); [-0.1, 0.1].forEach((x) => boks(g, 0.02, 0.087, 0.202, "#ffffff", x, 0.0435, 0)); return liten(0.16, 0.1); },
+    joggesko(g, f) { [-0.055, 0.055].forEach((x, i) => { const u = under(g, (q) => { const c = f || "#d9487d"; boks(q, 0.075, 0.022, 0.23, "#ffffff", 0, 0.011, 0); const t = kule(q, 0.04, c, 0, 0.03, 0.07); t.scale.set(0.95, 0.8, 1.2); boks(q, 0.07, 0.04, 0.13, c, 0, 0.042, 0.0); boks(q, 0.07, 0.07, 0.08, c, 0, 0.055, -0.07); boks(q, 0.045, 0.01, 0.05, "#1d1f27", 0, 0.09, -0.068); [0, 1, 2].forEach((k) => boks(q, 0.05, 0.006, 0.008, "#ffffff", 0, 0.065 - k * 0.003, 0.0 + k * 0.022)); }); u.position.x = x; u.rotation.y = i ? 0.12 : -0.05; }); return liten(0.14, 0.12); },
+    passer(g, f) { const r = under(g, (u) => { [-1, 1].forEach((s) => { const a = boks(u, 0.012, 0.008, 0.18, f || "#c9a15a", s * 0.036, 0.008, 0.02, GULL); a.rotation.y = s * 0.4; }); syl(u, 0.016, 0.016, 0.014, f || "#c9a15a", 0, 0.01, -0.065, 18, GULL); boks(u, 0.01, 0.01, 0.03, "#8a6a45", 0, 0.01, -0.09); }); r.rotation.y = -0.4; return liten(0.12, 0.03); },
+    sjokart(g) { const r = under(g, (u) => { boks(u, 0.26, 0.003, 0.19, "#ffffff", 0, 0.003, 0); tegnflate(u, 0.255, 0.185, 0, 0.0055, 0, true, (c, w, h) => { c.fillStyle = "#cfe8f5"; c.fillRect(0, 0, w, h); c.strokeStyle = "rgba(47,111,214,.4)"; c.lineWidth = 2; for (let i = 1; i < 6; i++) { c.beginPath(); c.moveTo(w * i / 6, 0); c.lineTo(w * i / 6, h); c.moveTo(0, h * i / 6); c.lineTo(w, h * i / 6); c.stroke(); } c.fillStyle = "#e8d79a"; c.beginPath(); c.moveTo(0, 0); c.lineTo(w * .5, 0); c.quadraticCurveTo(w * .36, h * .35, w * .1, h * .4); c.lineTo(0, h * .7); c.fill(); c.beginPath(); c.ellipse(w * .75, h * .7, 34, 20, .5, 0, 7); c.fill(); c.strokeStyle = "#d32f2f"; c.lineWidth = 5; c.beginPath(); c.moveTo(w * .3, h * .85); c.lineTo(w * .55, h * .5); c.lineTo(w * .92, h * .25); c.stroke(); }); }); r.rotation.y = 0.12; return liten(0.15, 0.03); },
+    // ---- på kontrollpanelet (skrå flate)
+    styrespak(g, f) { syl(g, 0.055, 0.065, 0.025, "#1d2430", 0, 0.012, 0, 20); const s = under(g, (u) => { syl(u, 0.012, 0.014, 0.13, "#8f98a3", 0, 0.08, 0, 12, METALL); syl(u, 0.024, 0.02, 0.07, "#1d2430", 0, 0.17, 0, 14); kule(u, 0.026, f || "#d93a3a", 0, 0.21, 0); }); s.rotation.z = -0.2; return liten(0.09, 0.26); },
+    radar(g, f) { boks(g, 0.21, 0.045, 0.21, "#4c566a", 0, 0.02, 0); tegnflate(g, 0.18, 0.18, 0, 0.044, 0, true, (c, w, h) => { c.fillStyle = "#4c566a"; c.fillRect(0, 0, w, h); const m = w / 2; c.fillStyle = "#06281a"; c.beginPath(); c.arc(m, m, m * .95, 0, 7); c.fill(); c.strokeStyle = f || "#3fe08a"; c.lineWidth = 4; [.3, .6, .93].forEach((r) => { c.beginPath(); c.arc(m, m, m * r, 0, 7); c.stroke(); }); c.fillStyle = "rgba(63,224,138,.4)"; c.beginPath(); c.moveTo(m, m); c.arc(m, m, m * .93, -1.2, -.4); c.fill(); c.fillStyle = "#d8ffe8"; [[.4, -.5], [-.35, .3], [.1, .6]].forEach(([x, y]) => { c.beginPath(); c.arc(m + m * x, m + m * y, 9, 0, 7); c.fill(); }); }).material.emissive.set("#0a3a22"); return liten(0.13, 0.07); },
+    bryterrekke(g) { boks(g, 0.25, 0.03, 0.12, "#4c566a", 0, 0.014, 0); [-0.09, -0.045, 0, 0.045, 0.09].forEach((x, i) => { boks(g, 0.013, 0.045, 0.013, "#e6e9ec", x, 0.045, 0.015).rotation.x = i % 2 ? 0.45 : -0.45; kule(g, 0.009, i % 2 ? "#ff5a5a" : "#7be37b", x, 0.032, -0.035, { emissive: i % 2 ? "#c00" : "#0a0" }); }); return liten(0.14, 0.08); },
+    dybdemaler(g, f) { syl(g, 0.105, 0.11, 0.04, "#c9a15a", 0, 0.018, 0, 32, GULL); tegnflate(g, 0.2, 0.2, 0, 0.0395, 0, true, (c, w, h) => { const m = w / 2; c.fillStyle = "#c9a15a"; c.fillRect(0, 0, w, h); c.fillStyle = "#ffffff"; c.beginPath(); c.arc(m, m, m * .9, 0, 7); c.fill(); c.strokeStyle = "#1d1f27"; c.lineWidth = 6; for (let i = 0; i <= 10; i++) { const v = Math.PI * (.75 + i * .15); c.beginPath(); c.moveTo(m + Math.cos(v) * m * .68, m + Math.sin(v) * m * .68); c.lineTo(m + Math.cos(v) * m * .84, m + Math.sin(v) * m * .84); c.stroke(); } c.strokeStyle = f || "#d32f2f"; c.lineWidth = 11; c.beginPath(); c.moveTo(m, m); c.lineTo(m + m * .5, m - m * .42); c.stroke(); c.fillStyle = "#1d1f27"; c.beginPath(); c.arc(m, m, 14, 0, 7); c.fill(); c.font = "bold 44px sans-serif"; c.textAlign = "center"; c.fillText("m", m, h * .78); }); return liten(0.13, 0.06); }
+  });
+
+  /* ---------------------------------------------------------------
+     Selve zoomstedene. De ligner tingene de erstatter, men har plass
+     til små ting. userData.apne(t) åpner lokk og dører, t = 0–1.
+     --------------------------------------------------------------- */
+  function lagLokkasse(g, B, H, D, bunn, tre, stripe, foring) {   // hul kasse med hengslet lokk
+    const t = 0.045;
+    [D / 2 - t / 2, -D / 2 + t / 2].forEach((z) => boks(g, B, H, t, tre, 0, H / 2, z)); [-B / 2 + t / 2, B / 2 - t / 2].forEach((x) => boks(g, t, H, D, tre, x, H / 2, 0));
+    boks(g, B - t, 0.03, D - t, foring, 0, bunn - 0.015, 0);
+    if (stripe) [-0.3, 0.3].forEach((x) => [D / 2 + 0.005, -D / 2 - 0.005].forEach((z) => boks(g, 0.08, H, 0.015, stripe, x * B / 0.8, H / 2, z)));
+    const lokk = new THREE.Group(); lokk.position.set(0, H + 0.002, -D / 2); g.add(lokk);
+    boks(lokk, B + 0.02, 0.04, D + 0.02, tre, 0, 0.02, D / 2); if (stripe) [-0.3, 0.3].forEach((x) => boks(lokk, 0.08, 0.012, D + 0.025, stripe, x * B / 0.8, 0.044, D / 2));
+    g.userData.apne = (t) => { lokk.rotation.x = -1.95 * t; };
+    return lokk;
+  }
+  Object.assign(BYGG, {
+    hjelm(g) { const h = kule(g, 0.14, "#f4f4f4", 0, 1.13, 0); h.scale.y = 1.1; const v = kule(g, 0.11, "#2a4d63", 0, 1.14, 0.075, { metalness: .5, roughness: .1 }); v.scale.z = 0.75; return { radius: 0.12, hoyde: 1.3, liten: true }; },   // visiret er synlig (lå før inne i hjelmen)
+    zoomhylle(g, f) { return lagBokhylle(g, f, [[], [[-0.12, 0.3]], [[-0.62, -0.24], [0.22, 0.62]], [[-0.3, 0.1]]]); },
+    zoomhylle3(g, f) { return lagBokhylle(g, f, [[], [[-0.12, 0.3]], [[0.18, 0.5]], [[-0.4, 0.0]]]); },
+    zoombord(g, f) { BYGG.skrivebord(g, f); g.children.filter((m) => m.position.y > 0.79).forEach((m) => g.remove(m)); return { radius: 0.95, hoyde: 0.9, boks: [0.8, 0.4] }; },
+    zoomtavle(g) { boks(g, 1.4, 0.9, 0.04, "#c49a6c", 0, 1.6, 0); [2.07, 1.13].forEach((y) => boks(g, 1.48, 0.05, 0.06, "#6b4226", 0, y, 0)); [-0.72, 0.72].forEach((x) => boks(g, 0.05, 0.98, 0.06, "#6b4226", x, 1.6, 0)); return { radius: 0.6, hoyde: 2.2, liten: true, boks: [0.7, 0.05] }; },
+    zoomkiste(g, f) {
+      const tre = f || "#8b5a2b";
+      [0.3, -0.3].forEach((z) => boks(g, 1.1, 0.55, 0.05, tre, 0, 0.3, z)); [-0.525, 0.525].forEach((x) => boks(g, 0.05, 0.55, 0.65, tre, x, 0.3, 0));
+      boks(g, 1.02, 0.04, 0.57, "#5b2333", 0, 0.32, 0);
+      [-0.35, 0.35].forEach((x) => [0.33, -0.33].forEach((z) => boks(g, 0.08, 0.57, 0.02, "#d4a73a", x, 0.3, z, GULL)));
+      const lokk = new THREE.Group(); lokk.position.set(0, 0.578, -0.325); g.add(lokk); g.userData.apne = (t) => { lokk.rotation.x = -1.9 * t; };
+      const bue = (r, l, farge, x, e) => { const b = new THREE.Mesh(new THREE.CylinderGeometry(r, r, l, 20, 1, false, 0, Math.PI), mat(farge, e)); b.rotation.z = Math.PI / 2; b.position.set(x, 0, 0.325); lokk.add(b); };
+      bue(0.325, 1.1, tre, 0); [-0.35, 0.35].forEach((x) => bue(0.335, 0.08, "#d4a73a", x, GULL));
+      boks(lokk, 1.1, 0.01, 0.65, "#4a2f18", 0, 0, 0.325); boks(lokk, 0.16, 0.16, 0.05, "#d4a73a", 0, 0, 0.665, GULL);
+      return { radius: 0.7, hoyde: 1.0, boks: [0.56, 0.34] };
+    },
+    zoomkasse(g, f) { const tre = f || "#b08850", s = variasjon(tre, -0.15); lagLokkasse(g, 0.8, 0.77, 0.8, 0.5, tre, s, "#4a3a2a"); const d = boks(g, 0.98, 0.08, 0.02, s, 0, 0.385, 0.41); d.rotation.z = 0.74; return { radius: 0.55, hoyde: 0.9, boks: [0.42, 0.42] }; },
+    zoomverktoy(g, f) { const c = f || "#d93a3a", l = lagLokkasse(g, 0.56, 0.23, 0.3, 0.13, c, null, "#3a3f4a"); boks(l, 0.2, 0.035, 0.035, "#333", 0, 0.075, 0.15); [-0.09, 0.09].forEach((x) => boks(l, 0.025, 0.05, 0.03, "#333", x, 0.055, 0.15)); boks(g, 0.05, 0.05, 0.02, "#c9ced6", 0, 0.2, 0.155, METALL); return { radius: 0.32, hoyde: 0.35 }; },
+    zoomskap(g, f) {
+      const t = f || "#7d8a96", inni = "#4a535c";
+      boks(g, 0.9, 2.0, 0.04, inni, 0, 1.0, -0.23); [-0.43, 0.43].forEach((x) => boks(g, 0.04, 2.0, 0.5, t, x, 1.0, 0)); [0.02, 1.98].forEach((y) => boks(g, 0.9, 0.04, 0.5, t, 0, y, 0)); [0.55, 1.02, 1.49].forEach((y) => boks(g, 0.84, 0.03, 0.42, "#9aa5b0", 0, y, -0.02));
+      const dorer = [-1, 1].map((s) => { const d = new THREE.Group(); d.position.set(s * 0.45, 0, 0.25); g.add(d); boks(d, 0.445, 1.98, 0.025, t, -s * 0.2235, 1.0, 0); boks(d, 0.03, 0.15, 0.03, "#ccc", -s * 0.37, 1.1, 0.025); return [d, s]; });
+      g.userData.apne = (k) => dorer.forEach(([d, s]) => { d.rotation.y = s * 1.9 * k; });
+      return { radius: 0.55, hoyde: 2.1, boks: [0.45, 0.25] };
+    },
+    zoomskur(g, f) {
+      const t = f || "#8b5a2b", m = "#6b4226";
+      boks(g, 1.4, 1.8, 0.04, variasjon("#5a3a22", 0), 0, 0.9, -0.48); [-0.68, 0.68].forEach((x) => boks(g, 0.04, 1.8, 1.0, t, x, 0.9, 0)); [-0.62, 0.62].forEach((x) => boks(g, 0.16, 1.8, 0.04, t, x, 0.9, 0.48)); boks(g, 1.4, 0.28, 0.04, t, 0, 1.66, 0.48); boks(g, 1.36, 0.04, 0.96, "#5a3a22", 0, 0.02, 0);
+      const tak = boks(g, 1.6, 0.06, 1.2, "#5a3a22", 0, 1.85, 0); tak.rotation.x = 0.12;
+      [0.5, 0.95].forEach((y) => boks(g, 1.3, 0.035, 0.5, "#a97845", 0, y, 0.05));
+      const dorer = [-1, 1].map((s) => { const d = new THREE.Group(); d.position.set(s * 0.54, 0, 0.5); g.add(d); boks(d, 0.535, 1.5, 0.03, m, -s * 0.268, 0.77, 0); boks(d, 0.5, 0.06, 0.012, t, -s * 0.268, 1.3, 0.02); boks(d, 0.5, 0.06, 0.012, t, -s * 0.268, 0.25, 0.02); kule(d, 0.025, "#d4a73a", -s * 0.47, 0.78, 0.03); return [d, s]; });
+      g.userData.apne = (k) => dorer.forEach(([d, s]) => { d.rotation.y = s * 1.9 * k; });
+      return { radius: 0.85, hoyde: 2.0, boks: [0.7, 0.5] };
+    },
+    zoompostkasse(g, f) {
+      const r = f || "#d93a3a"; syl(g, 0.04, 0.04, 0.95, "#555", 0, 0.475, 0);
+      boks(g, 0.56, 0.02, 0.42, "#8f2222", 0, 0.96, 0); [-0.27, 0.27].forEach((x) => boks(g, 0.02, 0.28, 0.42, r, x, 1.09, 0)); boks(g, 0.56, 0.28, 0.02, "#8f2222", 0, 1.09, -0.2); const t = boks(g, 0.6, 0.025, 0.47, r, 0, 1.24, 0.01);
+      boks(g, 0.02, 0.15, 0.05, "#f2c230", 0.29, 1.25, -0.1);
+      const l = new THREE.Group(); l.position.set(0, 0.955, 0.215); g.add(l); boks(l, 0.555, 0.275, 0.02, r, 0, 0.138, 0); boks(l, 0.3, 0.03, 0.006, "#8f2222", 0, 0.19, 0.012); boks(l, 0.06, 0.02, 0.02, "#f4f4f4", 0, 0.245, 0.015);
+      g.userData.apne = (k) => { l.rotation.x = 2.0 * k; };
+      return { radius: 0.32, hoyde: 1.3 };
+    },
+    zoomreol(g) {
+      const m = "#8a8f98"; [-0.78, 0.78].forEach((x) => [-0.22, 0.22].forEach((z) => boks(g, 0.04, 2.0, 0.04, m, x, 1.0, z, { metalness: .5 })));
+      for (let i = 0; i < 4; i++) boks(g, 1.6, 0.03, 0.48, m, 0, 0.1 + i * 0.6, 0, { metalness: .4 });
+      [[-0.5, 0.115, 0.4], [0.0, 0.115, 0.34], [0.5, 0.115, 0.42], [-0.52, 0.715, 0.34], [0.5, 0.715, 0.28], [0.05, 1.315, 0.34]].forEach(([x, y, h]) => { const b = variasjon("#c49a6c", 0.12); boks(g, 0.4, h, 0.34, b, x, y + h / 2, -0.03); boks(g, 0.07, 0.006, 0.342, "#d8c49a", x, y + h, -0.03); boks(g, 0.14, 0.09, 0.004, "#fdfbf2", x, y + h * 0.5, 0.143); });
+      return { radius: 0.82, hoyde: 2.0, boks: [0.8, 0.26] };
+    },
+    zoomeske(g) { for (let i = 0; i < 3; i++) { const b = i < 2 ? 0.8 - i * 0.04 : 0.78; boks(g, b, 0.4, 0.52, variasjon("#c49a6c", 0.1), i === 1 ? 0.02 : 0, 0.2 + i * 0.4, 0); boks(g, 0.1, 0.4, 0.004, "#d8c49a", 0, 0.2 + i * 0.4, 0.262); } boks(g, 0.1, 0.004, 0.52, "#d8c49a", 0, 1.202, 0); return { radius: 0.45, hoyde: 1.25, boks: [0.4, 0.27] }; },
+    zoompanel(g, f) {
+      boks(g, 1.6, 0.88, 0.6, f || "#3b4252", 0, 0.44, 0); const t = boks(g, 1.6, 0.05, 0.6, "#2e3440", 0, 0.98, 0); t.rotation.x = 0.3;
+      boks(g, 1.6, 0.2, 0.1, f || "#3b4252", 0, 0.97, -0.25); [-0.79, 0.79].forEach((x) => boks(g, 0.02, 0.14, 0.5, f || "#3b4252", x, 0.93, 0));
+      boks(g, 0.56, 0.38, 0.03, "#1d2430", 0, 1.3, -0.26); boks(g, 0.5, 0.32, 0.03, "#0b1d2a", 0, 1.3, -0.252, { emissive: "#0a3a5a" });
+      for (let i = 0; i < 6; i++) boks(g, 0.05, 0.03, 0.02, ["#ff5a5a", "#4fd1ff", "#7be37b", "#ffd23f"][i % 4], -0.72 + i * 0.07 + (i > 2 ? 1.09 : 0), 1.045, -0.198, { emissive: ["#a00", "#08a", "#0a0", "#a80"][i % 4] });
+      return { radius: 0.8, hoyde: 1.55, boks: [0.8, 0.3] };
+    }
+  });
   /* ---------------------------------------------------------------
      Avatar
      --------------------------------------------------------------- */
@@ -2339,6 +2653,140 @@ window.THREE = THREE_LIB;
     const sx = W / 12, sz = D / 9;
     return (ROM_PLANER[tema] || ROM_PLANER.klasserom).map(([id, type, x, z, rot, ekstra]) => Object.assign({ id, type, p: [x * sx, z * sz], rot }, ekstra || {}));
   }
+  /* ---------------------------------------------------------------
+     Zoomsteder: steder i rommet som åpnes i stort format.
+     ting: [navn, type, x, y, z, rotasjon, {helling}] målt fra stedet (z = mot eleven).
+           type null = tingen finnes i romplanen fra før, og bare flyttes.
+     se:   høyden kameraet ser mot (y), halv bredde og høyde som skal synes (b, h), og vinkelen ovenfra.
+     ramme: rektangelet som markerer selve stedet. flat = ligger ned.
+     flate: true = ringene ligger flatt på bordet. skjult: true = tingene synes bare i zoomen.
+     naer: hvor langt unna eleven kan stå (større der en stol står foran).
+     --------------------------------------------------------------- */
+  const ZOOM_NAVN = {   // «Klikk på en av tingene, eller på …»
+    bord: ["selve bordet", "the table itself", "den Tisch selbst"], pult: ["selve pulten", "the desk itself", "den Tisch selbst"], tavle: ["selve tavla", "the board itself", "die Tafel selbst"],
+    hylle: ["selve hylla", "the shelf itself", "das Regal selbst"], kiste: ["selve kista", "the chest itself", "die Truhe selbst"], kasse: ["selve kassa", "the box itself", "die Kiste selbst"],
+    benk: ["selve benken", "the bench itself", "die Bank selbst"], skap: ["selve skapet", "the cupboard itself", "den Schrank selbst"], panel: ["selve panelet", "the panel itself", "das Pult selbst"],
+    verktoy: ["selve verktøykassa", "the toolbox itself", "den Werkzeugkasten selbst"], skur: ["selve skuret", "the shed itself", "den Schuppen selbst"], post: ["selve postkassa", "the mailbox itself", "den Briefkasten selbst"],
+    plint: ["selve plinten", "the vaulting box itself", "den Sprungkasten selbst"], esker: ["selve eskene", "the boxes themselves", "die Kartons selbst"]
+  };
+  const Z_BORD = { type: "zoombord", navn: "bord", flate: true, naer: 1.4, se: { y: 0.88, b: 0.92, h: 0.62, vinkel: 0.72 }, ramme: { flat: true, y: 0.796, b: 1.6, h: 0.8 } };
+  const Z_HYLLE = { type: "zoomhylle", navn: "hylle", se: { y: 1.36, b: 0.9, h: 0.86, vinkel: 0.1 }, ramme: { y: 1.05, z: 0.225, b: 1.5, h: 2.1 } };
+  const Z_KISTE = { type: "zoomkiste", navn: "kiste", skjult: true, ringMaks: 0.13, se: { y: 0.55, b: 0.72, h: 0.52, vinkel: 1.05 }, ramme: { flat: true, y: 0.582, b: 1.1, h: 0.65 } };
+  const Z_KASSE = { type: "zoomkasse", navn: "kasse", skjult: true, ringMaks: 0.14, se: { y: 0.66, b: 0.62, h: 0.56, vinkel: 1.08 }, ramme: { flat: true, y: 0.778, b: 0.8, h: 0.8 } };
+  const Z_SKAP = { type: "zoomskap", navn: "skap", skjult: true, se: { y: 1.33, b: 0.8, h: 0.66, vinkel: 0.1 }, ramme: { y: 1.0, z: 0.255, b: 0.9, h: 2.0 } };
+  const Z_LABBENK = { type: "labbenk", navn: "bord", flate: true, se: { y: 1.0, b: 1.12, h: 0.62, vinkel: 0.72 }, ramme: { flat: true, y: 0.947, b: 2.05, h: 0.75 } };
+  const Z_PANEL = { type: "zoompanel", navn: "panel", naer: 1.4, se: { y: 1.1, b: 0.92, h: 0.5, vinkel: 0.6 }, ramme: { flat: true, y: 1.01, b: 1.6, h: 0.6, helling: 0.3 } };
+  const Z_VERKTOY = { type: "zoomverktoy", navn: "verktoy", skjult: true, ringMaks: 0.07, se: { y: 0.2, b: 0.36, h: 0.25, vinkel: 1.12 }, ramme: { flat: true, y: 0.235, b: 0.56, h: 0.3 } };
+  const Z_KASSETOPP = { navn: "kasse", flate: true, se: { y: 0.8, b: 0.66, h: 0.52, vinkel: 0.8 }, ramme: { flat: true, y: 0.815, b: 0.82, h: 0.82 } };
+  const paaPanel = (navn, type, x, z) => [navn, type, x, 1.007 - 0.295 * z, z, 0, { helling: 0.3 }];
+  const ZOOM_STEDER = {
+    klasserom: {
+      kateter: { ...Z_BORD, navn: "pult", ting: [["kopp", null, -0.55, null, -0.08, 0], ["eple", "eple", -0.25, 0.79, 0.14, 0], ["rettebunke", "rettebunke", 0.1, 0.79, -0.06, 0], ["laererbok", "laererbok", 0.5, 0.79, 0.05, 0]] },
+      pult2: { type: "pult", navn: "pult", flate: true, se: { y: 0.75, b: 0.5, h: 0.36, vinkel: 0.8 }, ramme: { flat: true, y: 0.723, b: 0.7, h: 0.5 },
+        ting: [["pennal", null, -0.23, null, -0.05, 0], ["skrivebok", "skrivebok", 0.02, 0.72, 0.08, 0], ["kalkulator", "kalkulator", 0.24, 0.72, -0.06, 0]] },
+      oppslagstavle: { type: "zoomtavle", navn: "tavle", naer: 0.9, se: { y: 1.6, b: 0.86, h: 0.58, vinkel: 0.05 }, ramme: { y: 1.6, z: 0.04, b: 1.48, h: 0.98 },
+        ting: [["timeplan", "timeplan", -0.42, 1.53, 0.025, 0], ["klassebilde", "klassebilde", 0.05, 1.72, 0.035, 0], ["huskelapp", "huskelapp", 0.48, 1.47, 0.025, 0]] },
+      bokhylle: { ...Z_HYLLE, type: "zoomhylle3", ting: [["pokal", "pokal", -0.2, 1.58, 0.05, 0], ["blyantholder", "blyantholder", 0.34, 1.08, 0.05, 0], ["ordbok", "ordbok", 0.09, 0.58, 0.05, 0]] }
+    },
+    bibliotek: {
+      lesebord: { ...Z_BORD, ting: [["bok", null, 0.35, null, 0.16, 0], ["lysestake", null, -0.55, null, -0.1, 0], ["bordlampe", "bordlampe", 0.62, 0.79, -0.26, 0], ["ark", "ark", -0.13, 0.79, 0.1, 9]] },
+      bokhylle_bak: { ...Z_HYLLE, ting: [["ugle", "ugle", -0.1, 1.58, 0.04, 0], ["timeglass", "timeglass", -0.43, 1.08, 0.04, 0], ["skrin", "skrin", 0.42, 1.08, 0.04, 0], ["atlas", "atlas", 0.09, 0.58, 0.05, 0]] },
+      kiste: { ...Z_KISTE, ting: [["kartrull", "kartrull", -0.34, 0.34, 0.02, 0], ["pengepung", "pengepung", 0.02, 0.34, -0.04, 0], ["lupe", "lupe", 0.35, 0.34, 0.03, 0]] }
+    },
+    laboratorium: {
+      labbenk1: { ...Z_LABBENK, ting: [["mikroskop", null, -0.28, null, 0.08, 0], ["objektglass", "objektglass", 0.08, 0.946, 0.1, 0], ["petriskal", "petriskal", 0.42, 0.946, 0.05, 0], ["pipette", "pipette", 0.76, 0.946, 0.08, 0]] },
+      labbenk2: { ...Z_LABBENK, ting: [["reagensglass", null, -0.33, -0.04, 0.05, 0], ["notatbok", null, 0.12, 0.155, 0.12, 0], ["bunsenbrenner", "bunsenbrenner", 0.45, 0.946, -0.05, 0], ["vernebriller", "vernebriller", 0.78, 0.946, 0.1, 0]] },
+      skap: { ...Z_SKAP, ting: [["syreflaske", "syreflaske", -0.2, 1.505, 0.05, 0], ["saltglass", "saltglass", 0.2, 1.505, 0.05, 0], ["hjertemodell", "hjertemodell", 0, 1.035, 0.05, 0]] }
+    },
+    slott: {
+      langbord: { type: "langbord", navn: "bord", flate: true, naer: 1.4, se: { y: 0.86, b: 1.02, h: 0.66, vinkel: 0.72 }, ramme: { flat: true, y: 0.794, b: 1.8, h: 0.9 },
+        ting: [["beger", null, -0.7, null, 0.12, 0], ["lysestake", null, -0.4, null, -0.2, 0], ["fruktfat", "fruktfat", -0.03, 0.79, -0.08, 0], ["forseglet_brev", "segllapp", 0.32, 0.79, 0.23, 0], ["kart", "kartark", 0.67, 0.79, -0.16, 0]] },
+      kiste: { ...Z_KISTE, ting: [["mynter", "mynter", -0.34, 0.34, 0.02, 0], ["krone", "krone", 0, 0.34, -0.03, 0], ["smykkeskrin", "skrin", 0.35, 0.34, 0.02, 0]] },
+      kasse: { ...Z_KASSE, ting: [["tau", "tau", -0.19, 0.5, 0.11, 0], ["lykt", "handlykt", 0, 0.5, -0.2, 0], ["hestesko", "hestesko", 0.2, 0.5, 0.11, 0]] }
+    },
+    romskip: {
+      kontrollpanel: { ...Z_PANEL, ting: [["hjelm", null, -0.6, 0.03, 0, 0], paaPanel("styrespak", "styrespak", -0.2, 0.06), paaPanel("radar", "radar", 0.16, 0.04), paaPanel("bryterrekke", "bryterrekke", 0.55, 0.06)] },
+      lagringsboks: { ...Z_KASSE, ting: [["rommat", "rommat", -0.19, 0.5, 0.11, 0], ["energicelle", "energicelle", 0, 0.5, -0.2, 0], ["krystall", "krystall", 0.2, 0.5, 0.11, 0]] },
+      verktoykasse: { ...Z_VERKTOY, ting: [["skiftenokkel", "skiftenokkel", -0.17, 0.13, -0.02, 0], ["skrutrekker", "skrutrekker", 0, 0.13, -0.02, 0], ["maleband", "maleband", 0.17, 0.13, -0.02, 0]] }
+    },
+    hage: {
+      skur: { type: "zoomskur", navn: "skur", skjult: true, se: { y: 0.9, b: 0.95, h: 0.72, vinkel: 0.12 }, ramme: { y: 0.9, z: 0.53, b: 1.4, h: 1.8 },
+        ting: [["hagehansker", "hansker", -0.27, 0.968, 0.15, 0], ["froposer", "froposer", 0.25, 0.968, 0.15, 0], ["hagesaks", "hagesaks", 0, 0.518, 0.15, 0]] },
+      benk: { type: "parkbenk", navn: "benk", se: { y: 0.55, b: 0.86, h: 0.5, vinkel: 0.65 }, ramme: { flat: true, y: 0.474, b: 1.5, h: 0.44 },
+        ting: [["avis", "avis", -0.45, 0.47, 0.02, 0], ["solhatt", "solhatt", 0.02, 0.47, 0, 0], ["termos", "termos", 0.45, 0.47, 0, 0]] },
+      postkasse: { type: "zoompostkasse", navn: "post", skjult: true, ringMaks: 0.075, se: { y: 1.1, b: 0.42, h: 0.26, vinkel: 0.15 }, ramme: { y: 1.1, z: 0.23, b: 0.56, h: 0.3 },
+        ting: [["brev", "brev", -0.175, 0.97, 0.05, 0], ["pakke", "pakke", 0, 0.97, 0.05, 0], ["postkort", "postkort", 0.175, 0.97, 0.05, 0]] }
+    },
+    trehytte: {
+      kasse: { ...Z_KASSETOPP, type: "kasse", ting: [["lommelykt", null, -0.2, 0.812, 0.14, 0], ["kompass", "kompass", 0, -0.08, -0.18, 0], ["kortstokk", "kortstokk", 0.2, 0.812, 0.14, 0]] },
+      eplekasse: { ...Z_KASSETOPP, type: "kasse", ting: [["kikkert", null, -0.2, 0.022, 0.12, 0], ["fuglefjaer", "fuglefjaer", 0, 0.812, -0.19, 0], ["eple", "eple", 0.2, 0.812, 0.14, 0]] },
+      kiste: { ...Z_KISTE, ting: [["hemmelig_brev", "segllapp", -0.34, 0.34, 0.02, 0], ["steinsamling", "steinsamling", 0, 0.34, -0.03, 0], ["sprettert", "sprettert", 0.35, 0.34, 0.02, 0]] }
+    },
+    lagerrom: {
+      reol1: { type: "zoomreol", navn: "hylle", se: { y: 1.2, b: 0.95, h: 0.7, vinkel: 0.1 }, ramme: { y: 1.0, z: 0.25, b: 1.6, h: 2.0 },
+        ting: [["malerpensel", "malerpensel", -0.45, 1.315, 0.06, 0], ["teiprull", "teiprull", 0, 0.715, 0.06, 0], ["lyspaere", "lyspaere", 0.45, 1.315, 0.06, 0]] },
+      esker2: { type: "zoomeske", navn: "esker", flate: true, se: { y: 1.22, b: 0.6, h: 0.42, vinkel: 0.75 }, ramme: { flat: true, y: 1.206, b: 0.78, h: 0.52 },
+        ting: [["projektor", null, -0.22, -0.048, -0.04, 0], ["fjernkontroll", "fjernkontroll", 0.1, 1.202, 0.1, 0], ["kabel", "kabel", 0.27, 1.202, -0.1, 0]] },
+      skap: { ...Z_SKAP, ting: [["sprayflaske", "sprayflaske", -0.2, 1.505, 0.05, 0], ["saks", "saks", 0.2, 1.505, 0.05, 0], ["arbeidshansker", "hansker", 0, 1.035, 0.05, 0]] }
+    },
+    gymsal: {
+      plint: { type: "plint", navn: "plint", flate: true, se: { y: 0.98, b: 0.6, h: 0.42, vinkel: 0.75 }, ramme: { flat: true, y: 0.964, b: 0.85, h: 0.45 },
+        ting: [["stoppeklokke", null, -0.27, -0.038, 0.05, 0], ["kritt", "kritt", 0, 0.96, -0.05, 0], ["badmintonball", "badmintonball", 0.27, 0.96, 0.05, 0]] },
+      benk2: { type: "gymbenk", navn: "benk", se: { y: 0.41, b: 0.86, h: 0.45, vinkel: 0.65 }, ramme: { flat: true, y: 0.349, b: 1.55, h: 0.3 },
+        ting: [["vannflaske", null, -0.45, null, 0, 0], ["handkle", "handkle", 0, 0.345, 0, 0], ["joggesko", "joggesko", 0.45, 0.345, 0, 0]] },
+      skap: { ...Z_SKAP, ting: [["pokal", "pokal", -0.2, 1.505, 0.05, 0], ["medalje", "medalje", 0.2, 1.505, 0.05, 0], ["forstehjelpsskrin", "forstehjelpsskrin", 0, 1.035, 0.05, 0]] }
+    },
+    ubat: {
+      kartbord: { type: "kartbord", navn: "bord", flate: true, se: { y: 0.93, b: 0.84, h: 0.64, vinkel: 0.8 }, ramme: { flat: true, y: 0.889, b: 1.4, h: 0.9 },
+        ting: [["kompass", null, -0.5, null, -0.18, 0], ["loggbok", null, -0.16, 0.097, 0.18, 0], ["passer", "passer", 0.16, 0.886, -0.17, 0], ["sjokart", "sjokart", 0.47, 0.886, 0.17, 0]] },
+      kontrollpanel: { ...Z_PANEL, ting: [paaPanel("dybdemaler", "dybdemaler", -0.48, 0.05), paaPanel("styrespak", "styrespak", 0, 0.06), paaPanel("bryterrekke", "bryterrekke", 0.48, 0.06)] },
+      verktoykasse: { ...Z_VERKTOY, ting: [["skiftenokkel", "skiftenokkel", -0.17, 0.13, -0.02, 0], ["skrutrekker", "skrutrekker", 0, 0.13, -0.02, 0], ["lommelykt", "miniLykt", 0.17, 0.13, -0.02, 0]] },
+      lastekasse: { ...Z_KASSE, ting: [["hermetikk", "hermetikk", -0.19, 0.5, 0.11, 0], ["redningsboye", "redningsboye", 0, 0.5, -0.2, 0], ["tau", "tau", 0.2, 0.5, 0.11, 0]] }
+    }
+  };
+  // Romplanen får de nye tingene. De som finnes fra før, beholder navn, utseende og høyde
+  function leggInnZoom(tema) {
+    const plan = ROM_PLANER[tema];
+    Object.keys(ZOOM_STEDER[tema]).forEach((id) => {
+      const z = ZOOM_STEDER[tema][id], sted = plan.find((q) => q[0] === id), v = sted[4] * Math.PI / 180, c = Math.cos(v), s = Math.sin(v);
+      sted[1] = z.type;
+      if (z.naer) sted[5] = Object.assign({}, sted[5], { naer: z.naer });
+      z.ting.forEach(([navn, type, x, y, dz, rot, ekstra]) => {
+        const i = plan.findIndex((q) => q[0] === navn), for_ = i >= 0 ? plan[i] : null;
+        // Stedet kan skaleres med rommet, men avstanden fra stedet til tingen skal ikke det: se romPlanZoom
+        const ny = [navn, type || for_[1], sted[2], sted[3], sted[4] + rot, Object.assign({}, for_ && for_[5], { naer: 1.0, kollisjon: false, fra: [x * c + dz * s, -x * s + dz * c] }, y !== null ? { y } : {}, ekstra || {})];
+        if (i >= 0) plan[i] = ny; else plan.push(ny);
+      });
+    });
+  }
+  Object.keys(ZOOM_STEDER).forEach(leggInnZoom);
+  function zoomPlasser(plasser) { plasser.forEach((p) => { if (p.fra) { p.p = [p.p[0] + p.fra[0], p.p[1] + p.fra[1]]; } }); return plasser; }
+
+  /* Avslåtte ting: «avslatt: ["klokke", "kiste"]» i et rom. De står som pynt, uten ring og uten reaksjon.
+     Et zoomsted slås av som helhet. Det samme gjelder «fjern»: tas stedet bort, går tingene med. */
+  function medZoomting(r, liste) {
+    const steder = ZOOM_STEDER[r.tema || "klasserom"] || {}, ut = new Set(Array.isArray(liste) ? liste : []);
+    [...ut].forEach((id) => { if (steder[id]) steder[id].ting.forEach((t) => ut.add(t[0])); });
+    return ut;
+  }
+  const avslatte = (r) => medZoomting(r, r.avslatt), fjernede = (r) => medZoomting(r, r.fjern);
+  // lister: [["oppgaver", {…}, true når innholdet flyttes tilfeldig], …]
+  function sjekkAvslatt(r, hvor, f, gyldige, lister) {
+    if (r.avslatt === undefined) return;
+    if (!Array.isArray(r.avslatt)) { f.push(`${hvor}: «avslatt» må være en liste, f.eks. ["klokke", "kiste"].`); return; }
+    const steder = ZOOM_STEDER[r.tema || "klasserom"] || {}, av = avslatte(r);
+    r.avslatt.forEach((id) => {
+      if (!gyldige.includes(id)) f.push(`${hvor}, avslatt: det finnes ingen ting som heter «${id}».`);
+      const eier = Object.keys(steder).find((k) => steder[k].ting.some((t) => t[0] === id));
+      if (eier && !r.avslatt.includes(eier)) f.push(`${hvor}, avslatt: «${id}» hører til zoomstedet «${eier}», som må slås av eller på som helhet. Skriv «${eier}» i stedet.`);
+    });
+    const aktive = gyldige.filter((id) => !av.has(id)).length;
+    lister.forEach(([navn, liste, flyttes]) => {
+      const antall = Object.values(liste || {}).filter((q) => q && q.sporsmal).length;
+      if (antall > aktive) f.push(`${hvor}: ${antall} ${navn}, men bare ${aktive} steder er slått på.`);
+      Object.keys(liste || {}).forEach((id) => { if (av.has(id) && !(flyttes && liste[id] && liste[id].sporsmal)) f.push(`${hvor}, ${navn}: «${id}» har innhold, men er slått av.`); });
+    });
+  }
   // Hva gir et riktig svar? fase 1: "del" | "falskDel" | "ingenting"   fase 2: "ledetrad" | "ingenting"
   function girAv(q, nr) {
     if (q.dummy) return "ingenting";
@@ -2388,12 +2836,13 @@ window.THREE = THREE_LIB;
 
     // Innredning og oppgaver
     objekter = []; dorer = []; ledetrader = []; fase = 1; riktigDor = -1;
-    const fjern = r.fjern || [];
+    const fjern = fjernede(r);
     const farger = r.farger || {};
-    const plasser = romPlan(r.tema, W, D).filter((p) => !fjern.includes(p.id));
+    const plasser = zoomPlasser(romPlan(r.tema, W, D)).filter((p) => !fjern.has(p.id));
     (r.ekstra || []).forEach((e) => plasser.push({ id: e.id, type: e.type || "kasse", p: e.posisjon || [0, 0], rot: e.rotasjon || 0, naer: e.naer, kollisjon: e.kollisjon }));
     const o1 = r.oppgaver || {}, o2 = (r.fase2 && r.fase2.oppgaver) || {};
     plasser.forEach((pl) => leggTilPlass(pl, o1[pl.id], o2[pl.id], farger[pl.id] || pl.farge));
+    settOppZoom(r);
     delBilder = null;
     delerTotalt = Object.values(o1).filter((q) => q && q.sporsmal && girAv(q, 0) === "del").length;
     rom.nokkel = Object.assign({ variant: 1 }, OPPSETT.nokkel || {}, r.nokkel || {});
@@ -2482,17 +2931,36 @@ window.THREE = THREE_LIB;
     }
   }
 
+  // Ring for ting som står oppå noe: finn flata rett under tingen (bordplate, kasse, hylle) og legg ringen der.
+  // Gjøres første gang rommet tegnes, når alle tingene i rommet er på plass.
+  const flateStraale = new THREE.Raycaster(), rettNed = new THREE.Vector3(0, -1, 0);
+  function leggRingPaFlate(o) {
+    o.ring.userData.finnFlate = false;
+    const g = o.gruppe; g.updateMatrixWorld(true);
+    const bb = new THREE.Box3();
+    g.children.forEach((c) => { if (c.isMesh && !c.userData.markering && c.material.visible !== false) bb.expandByObject(c); });
+    if (bb.isEmpty()) return;
+    const mid = bb.getCenter(new THREE.Vector3());
+    flateStraale.set(new THREE.Vector3(mid.x, bb.max.y + 0.05, mid.z), rettNed);
+    const andre = objekter.filter((x) => x !== o && x.gruppe).map((x) => x.gruppe);
+    andre.forEach((x) => x.updateMatrixWorld(true));
+    const treff = flateStraale.intersectObjects(andre, true).find((t) => t.object.isMesh && !t.object.userData.markering && t.object.material.visible !== false && t.point.y < mid.y);
+    if (treff) o.ring.position.y = treff.point.y - g.position.y + 0.012;
+  }
+
   function leggTilPlass(pl, oppg1, oppg2, farge) {
     const g = new THREE.Group();
     const type = BYGG[pl.type] ? pl.type : "kasse";
     const mal = BYGG[type](g, farge ? fargeVerdi(farge) : undefined);
     g.traverse((m) => { if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; } });
     // Usynlig «treffsone» så det er lett å klikke/trykke
-    let sone; const r = Math.max(mal.radius, 0.22);
+    let sone, ringY = 0.02; const r = Math.max(mal.radius, 0.22);
     if (mal.liten || pl.kollisjon === false) {
       // Små ting: en usynlig boks rundt det som faktisk synes (litt større), ikke helt ned til gulvet
       g.updateMatrixWorld(true); const bb = new THREE.Box3().setFromObject(g), st = new THREE.Vector3(), mid = new THREE.Vector3();
       bb.getSize(st); bb.getCenter(mid);
+      // Ting som står oppå noe (bord, kasse, hylle): ringen legges på flata tingen står på, ikke på gulvet under
+      if (pl.kollisjon === false && bb.min.y + (pl.y || 0) > 0.1) ringY = bb.min.y + 0.012;
       sone = new THREE.Mesh(new THREE.BoxGeometry(Math.max(st.x + 0.16, 0.3), Math.max(st.y + 0.16, 0.25), Math.max(st.z + 0.16, 0.3)), new THREE.MeshBasicMaterial({ visible: false }));
       sone.position.copy(mid);
       sone.userData.liten = true;
@@ -2520,13 +2988,61 @@ window.THREE = THREE_LIB;
     el.etiketter.appendChild(etikett);
     objekter.push(obj);
     const ring = new THREE.Mesh(new THREE.RingGeometry(r + 0.05, r + 0.16, 40), new THREE.MeshBasicMaterial({ color: "#ffb347", transparent: true, opacity: 0 }));
-    ring.rotation.x = -Math.PI / 2; ring.position.y = 0.02; g.add(ring); obj.ring = ring;
+    ring.rotation.x = -Math.PI / 2; ring.position.y = ringY; ring.userData.markering = true; ring.userData.finnFlate = ringY !== 0.02; g.add(ring); obj.ring = ring;
     return obj;
   }
 
+  // Notatfeltet (valgfritt, «notater: true») ligger til høyre. Panelene og ledetrådene legges ved siden av det.
+  // Den synlige delen av skjermen (sidefeltet tar plass til høyre på store skjermer)
+  function sidefeltBredde() {
+    if (!el.sidefelt || el.sidefelt.classList.contains("skjult") || window.innerWidth < 700) return 0;
+    return el.sidefelt.offsetWidth + 20;
+  }
+  function lagSidefelt(rot, medBokstaver, medNotater) {
+    if (!medBokstaver && !medNotater) return;
+    const s = lag("div"); s.id = "sidefelt";
+    if (!medNotater) s.classList.add("kompakt");
+    if (window.innerWidth < 700) s.classList.add("skjult");
+    const vis = lag("button", "sidefelt-vis"); vis.type = "button"; vis.textContent = medNotater ? "📝 " + tx("visSidefelt") : "🔤 " + tx("visBokstaver");
+    const skjul = lag("button", "sidefelt-skjul"); skjul.type = "button"; skjul.textContent = "×"; skjul.title = tx("skjulSidefelt");
+    const veksle = (e) => { e.stopPropagation(); s.classList.toggle("skjult"); vis.blur(); skjul.blur(); setTimeout(tilpassKamera, 10); document.querySelectorAll("#stortbilde, #storttekst").forEach(plasserForstorrelse); };
+    vis.onclick = veksle; skjul.onclick = veksle;
+    const innhold = lag("div", "sidefelt-innhold");
+    innhold.appendChild(skjul);
+    if (medBokstaver) {
+      innhold.appendChild(lag("h3", "", tx("taMed")));
+      el.taMed = lag("div", "tamedrad"); innhold.appendChild(el.taMed);
+    }
+    if (medNotater) {
+      innhold.appendChild(lag("h3", "", tx("notater")));
+      const ta = lag("textarea", "notatfelt"); ta.placeholder = tx("notatPlass"); ta.spellcheck = false;
+      ta.addEventListener("keydown", (e) => e.stopPropagation());
+      innhold.appendChild(ta); el.notater = ta;
+    }
+    s.appendChild(vis); s.appendChild(innhold);
+    rot.appendChild(s);
+    el.sidefelt = s;
+  }
+  function taMedBrikker(ramme, merkAktiv) {
+    ramme.innerHTML = "";
+    for (let i = 0; i < antallRom(); i++) {
+      const b = lag("div", "tamedbrikke" + (merkAktiv && i === romIndeks ? " aktiv" : ""));
+      b.appendChild(lag("small", "", String(i + 1)));
+      b.appendChild(lag("span", "", romData[i].tegn || "·"));
+      ramme.appendChild(b);
+    }
+  }
+  function oppdaterTaMed() { if (el.taMed) taMedBrikker(el.taMed, true); }
+  function plasserForstorrelse(bak) {}   // bilder i full størrelse dekker hele skjermen i Versjon 1
   function tilpassKamera() {
-    const b = window.innerWidth, h = window.innerHeight;
+    const sb = sidefeltBredde();
+    const b = Math.max(200, window.innerWidth - sb), h = window.innerHeight;
     renderer.setSize(b, h);
+    if (el.sidefelt) {
+      el.overlegg.style.right = sb + "px";
+      el.melding.style.left = (b / 2) + "px"; el.toast.style.left = (b / 2) + "px";
+      if (window.innerWidth >= 700) el.ledetrader.style.right = (sb + 10) + "px"; else el.ledetrader.style.right = "";
+    }
     kamera.aspect = b / h;
     const elev = (OPPSETT.kameraVinkel || 55) * Math.PI / 180;
     const tanV = Math.tan(THREE.MathUtils.degToRad(kamera.fov / 2)), tanH = tanV * kamera.aspect;
@@ -2686,12 +3202,20 @@ window.THREE = THREE_LIB;
     malPunkt = vei.shift() || null; sti = vei; malObjekt = objekt || null; sistFremgang = 0;
   }
 
+  const zoomLost = (o) => o.lost[0] || o.lost[1];
+  const zoomKanTilbake = () => !(fase === 1 && plassert.size >= delerTotalt);   // nøkkelen er hel: la elevene se dørene komme
+  /* ---------------------------------------------------------------
+     Zoom: et sted med små ting får én blå ring. Et klikk åpner et vindu
+     med stedet i stort format, der hver ting og stedet selv kan undersøkes.
+     Kroker: zoomLost(ting) = er tingen løst?  zoomKanTilbake() = skal vinduet
+     åpnes igjen når oppgaven er lukket?
+     --------------------------------------------------------------- */
+  // Nærmeste ting: den som åpnes med E. Små ting går foran store, og ting utenfor zoomstedene går foran zoomstedene
   function finnNaermeste() {
     let best = null, bestD = Infinity;
     for (const o of objekter) {
-      if (o.skjult || o.fjernet) continue;
-      const d = avstandTil(o);
-      const poeng = d - (o.naer || NAER) - (o.liten ? 1 : 0);   // små ting går foran store når begge er nær
+      if (o.skjult || o.fjernet || o.paaBord || o.av) continue;
+      const d = avstandTil(o), poeng = d - (o.naer || NAER) - (o.liten && !o.zoomTing ? 1 : 0) + (o.zoomTing ? 1 : 0);
       if (d < (o.naer || NAER) && poeng < bestD) { best = o; bestD = poeng; }
     }
     for (const d of dorer) {
@@ -2701,7 +3225,219 @@ window.THREE = THREE_LIB;
     }
     return best;
   }
+  // Treffene et klikk i rommet kan bruke: ikke ringene (se ringVedPunkt), ikke det usynlige rundt avslåtte ting, og ikke ting inni kister og skap
+  function klikkbareTreff(treff) {
+    return treff.filter((t) => {
+      if (t.object.userData.markering) return false;
+      let m = t.object; while (m && !m.userData.ref) m = m.parent;
+      const o = m && m.userData.ref; return !o || o.dor || (!(o.av && t.object.userData.treffsone) && o.gruppe.visible);
+    });
+  }
 
+  const ZOOM_FARGE = "#2fd0ff", ZOOM_RING = "#ffb347";
+  const ZOOM_TEKST = {
+    no: { nr: 0, naer: "Klikk eller trykk E for å se nærmere", hjelp: "Klikk på en av tingene, eller på {sted}.", tilbake: "Tilbake til rommet" },
+    en: { nr: 1, naer: "Click or press E to look closer", hjelp: "Click one of the objects, or {sted}.", tilbake: "Back to the room" },
+    de: { nr: 2, naer: "Klicken oder E drücken, um genauer hinzusehen", hjelp: "Klicke auf einen Gegenstand oder auf {sted}.", tilbake: "Zurück in den Raum" }
+  };
+  const zoomTx = (n) => (ZOOM_TEKST[OPPSETT.instruksSprak] || ZOOM_TEKST.en)[n];
+  let zoom = null;          // det åpne zoomvinduet
+  let zoomTilbake = null;   // stedet vinduet skal åpnes på igjen når oppgaven er lukket
+
+  function settOppZoom(r) {
+    zoom = null; zoomTilbake = null;
+    const steder = ZOOM_STEDER[r.tema || "klasserom"] || {}, av = avslatte(r);
+    objekter.forEach((o) => { o.av = av.has(o.id); if (o.ring) o.ringR = o.ring.geometry.parameters.outerRadius; });
+    Object.keys(steder).forEach((id) => {
+      const sted = objekter.find((o) => o.id === id);
+      const ting = steder[id].ting.map((t) => objekter.find((o) => o.id === t[0])).filter(Boolean);
+      if (!sted || !ting.length) return;
+      sted.zoomTing = ting; sted.zoomCfg = steder[id];
+      ting.forEach((o) => { const e = steder[id].ting.find((t) => t[0] === o.id)[6]; if (e && e.helling) { o.gruppe.rotation.order = "YXZ"; o.gruppe.rotation.x = e.helling; } o.paaBord = sted; o.etikett.classList.add("izoom"); if (steder[id].skjult) o.gruppe.visible = false; });
+      const radius = sted.boks ? Math.hypot(sted.boks[0], sted.boks[1]) + 0.12 : sted.radius + 0.12;
+      sted.ring.geometry.dispose(); sted.ring.geometry = new THREE.RingGeometry(radius, radius + 0.16, 56); sted.ringR = radius + 0.16;
+      sted.ring.material.color.set(ZOOM_FARGE);
+    });
+    // Den minste ringen tegnes sist, så den alltid ligger øverst
+    objekter.forEach((o) => { if (!o.ring) return; o.ring.material.depthWrite = false; o.ring.renderOrder = 10 - o.ringR; });
+  }
+  // Alle ting eleven er nær nok, får ring. Den som åpnes med E, pulserer.
+  function ringStyrke(o, puls) {
+    if (o.av || o.paaBord || tilstand !== "spill") return 0;
+    return o === naermeste ? puls : (erNaer(o) ? 0.4 : 0);
+  }
+  // Klikk på en ring på gulvet: den minste ringen under pekeren vinner
+  function ringVedPunkt(p) {
+    let best = null;
+    objekter.forEach((o) => {
+      if (o.av || o.paaBord || !o.ring) return;   // tavlene i et tavlerom har ingen ring
+      const d = Math.hypot(p.x - o.gruppe.position.x, p.z - o.gruppe.position.z);
+      if (d > o.ringR + 0.04 || (o.zoomTing && (d < o.ringR - 0.22 || !erNaer(o)))) return;   // inni den store ringen kan eleven fortsatt gå
+      if (!best || o.ringR < best.ringR) best = o;
+    });
+    return best;
+  }
+  // I rommet viser zoomstedet hvor mange ting som er løst der. Hakene på hver ting vises bare i zoomen.
+  function visAntallLost() {
+    objekter.forEach((s) => {
+      if (!s.zoomTing) return;
+      const n = s.zoomTing.concat(s).filter(zoomLost).length, t = n ? String(n) : "";
+      if (s.antallVist === n && s.etikett.textContent === t) return;
+      s.antallVist = n; s.etikett.textContent = t; s.etikett.style.display = n ? "" : "none"; s.etikett.classList.toggle("lost", n > 0);
+    });
+  }
+
+  function lagZoomMerker(z) {
+    const nytt = (geo) => { const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ transparent: true, side: THREE.DoubleSide, depthWrite: false })); m.userData.markering = true; m.visible = false; scene.add(m); return m; };
+    const S = z.cfg.se.b / 0.92;   // strektykkelsen følger hvor nært kameraet er
+    return z.valg.map((o) => {
+      if (o === z.bord) {                    // ramme rundt selve stedet
+        const c = z.cfg.ramme, a = c.b / 2, b = c.h / 2, k = 0.045 * S, pkt = (x, y) => [[-x, -y], [x, -y], [x, y], [-x, y]].map(([u, v]) => new THREE.Vector2(u, v));
+        const f = new THREE.Shape(pkt(a, b)); f.holes.push(new THREE.Path(pkt(a - k, b - k)));
+        const m = nytt(new THREE.ShapeGeometry(f)); m.position.copy(o.gruppe.localToWorld(new THREE.Vector3(0, c.y, c.z || 0)));
+        m.rotation.order = "YXZ"; m.rotation.y = o.gruppe.rotation.y; if (c.flat) m.rotation.x = -Math.PI / 2 + (c.helling || 0);
+        return m;
+      }
+      // På et bord ligger ringen flatt. Ellers står den rundt tingen, vendt mot eleven.
+      if (z.cfg.flate) {
+        const r = Math.max(o.radius, 0.08 * S) + 0.03 * S, m = nytt(new THREE.RingGeometry(r, r + 0.028 * S, 48)); m.rotation.x = -Math.PI / 2;
+        m.position.set(o.gruppe.position.x, z.cfg.ramme.y + 0.004, o.gruppe.position.z); return m;
+      }
+      // Målene er bredden og høyden slik tingen ser ut fra kameraet
+      const bb = new THREE.Box3(), v = z.cfg.se.vinkel, ut = new THREE.Box2(), hj = new THREE.Vector3(), Y = new THREE.Vector3(0, 1, 0), retn = z.bord.gruppe.rotation.y; o.gruppe.updateMatrixWorld(true);
+      o.gruppe.traverse((c) => {
+        if (!c.isMesh || c.userData.treffsone || c.userData.markering) return;
+        bb.expandByObject(c); c.geometry.computeBoundingBox(); const k = c.geometry.boundingBox;
+        for (let i = 0; i < 8; i++) { hj.set(i & 1 ? k.max.x : k.min.x, i & 2 ? k.max.y : k.min.y, i & 4 ? k.max.z : k.min.z).applyMatrix4(c.matrixWorld).applyAxisAngle(Y, -retn); ut.expandByPoint(new THREE.Vector2(hj.x, hj.y * Math.cos(v) - hj.z * Math.sin(v))); }
+      });
+      const st = ut.getSize(new THREE.Vector2()), r = Math.min(Math.max(st.x, st.y) / 2 + 0.02 * S, z.cfg.ringMaks || 1), m = nytt(new THREE.RingGeometry(r, r + 0.022 * S, 48));
+      m.material.depthTest = false; m.renderOrder = 5; bb.getCenter(m.position); m.userData.motKamera = true;
+      return m;
+    });
+  }
+
+  function apneZoom(bord) {
+    zoomTilbake = null; malPunkt = null; malObjekt = null; sti = [];
+    tilstand = "panel";
+    const p = apnePanel("zoompanel");
+    const z = { bord, cfg: bord.zoomCfg, ting: bord.zoomTing, valg: bord.zoomTing.concat(bord), valgt: -1, t: 0, skitten: true };
+    lukkeknapp(p);
+    const ramme = lag("div", "zoomramme"); p.appendChild(ramme);
+    z.canvas = lag("canvas"); ramme.appendChild(z.canvas); z.ramme = ramme;
+    z.linje = lag("div", "zoomlinje", zoomTx("hjelp").replace("{sted}", ZOOM_NAVN[bord.zoomCfg.navn][zoomTx("nr")])); z.linje.setAttribute("aria-live", "polite"); p.appendChild(z.linje);
+    const rad = lag("div", "knapperad midt"); rad.appendChild(knapp(zoomTx("tilbake"), "", lukkPanel)); p.appendChild(rad);
+    bord.gruppe.updateMatrixWorld(true);
+    z.kamera = new THREE.PerspectiveCamera(32, 1.7, 0.1, 60);
+    z.merker = lagZoomMerker(z);
+    z.haker = z.valg.map((o) => { const h = lag("div", "etikett lost"); h.style.display = zoomLost(o) ? "" : "none"; ramme.appendChild(h); return h; });
+    z.canvas.addEventListener("pointermove", (e) => { if (e.pointerType === "mouse") velgZoom(z, zoomTreff(z, e)); });
+    z.canvas.addEventListener("pointerleave", () => velgZoom(z, -1));
+    z.canvas.addEventListener("click", (e) => { const i = zoomTreff(z, e); if (i >= 0) { velgZoom(z, i); undersokIZoom(z, i); } });
+    zoom = z;
+    tegnZoom(0);
+  }
+  function velgZoom(z, i) { if (z.valgt !== i) { z.valgt = i; z.skitten = true; z.canvas.style.cursor = i >= 0 ? "pointer" : ""; } }
+
+  function zoomTreff(z, e) {
+    const r = z.canvas.getBoundingClientRect(), s = new THREE.Raycaster();
+    s.setFromCamera(new THREE.Vector2((e.clientX - r.left) / r.width * 2 - 1, 1 - (e.clientY - r.top) / r.height * 2), z.kamera);
+    const synlig = (t) => !t.object.userData.treffsone && !t.object.userData.markering;
+    const finn = (t) => { let m = t.object; while (m && !m.userData.ref) m = m.parent; return z.valg.indexOf(m && m.userData.ref); };
+    // Tingen eleven ser under pekeren vinner. Ellers gjelder ringen rundt tingen, og til slutt stedet selv.
+    const ser = s.intersectObjects(z.valg.map((o) => o.gruppe), true).find(synlig);
+    if (ser && z.valg[finn(ser)] !== z.bord) return finn(ser);
+    let iRing = -1, minst = Infinity;
+    z.merker.forEach((m, i) => {
+      if (z.valg[i] === z.bord) return;
+      m.updateMatrixWorld(true);
+      const plan = new THREE.Plane().setFromNormalAndCoplanarPoint(new THREE.Vector3(0, 0, 1).applyQuaternion(m.quaternion), m.position), p = s.ray.intersectPlane(plan, new THREE.Vector3());
+      const d = p ? p.distanceTo(m.position) : Infinity;
+      if (d <= m.geometry.parameters.outerRadius && d < minst) { minst = d; iRing = i; }
+    });
+    if (iRing >= 0) return iRing;
+    return ser ? finn(ser) : -1;
+  }
+  function undersokIZoom(z, i) {
+    samhandle(z.valg[i]);
+    if (!z.canvas.isConnected) { ryddZoom(); zoomTilbake = z.bord; }   // en oppgave eller lapp tok over: kom tilbake hit etterpå
+  }
+  // Korte beskjeder («Nothing here») vises i zoomvinduet når det er åpent
+  function visSted(tekst, ms) {
+    if (!zoom) return visToast(tekst, ms);
+    zoom.linje.textContent = tekst; zoom.linje.classList.remove("ny"); void zoom.linje.offsetWidth; zoom.linje.classList.add("ny");
+  }
+  function ryddZoom() {
+    if (!zoom) return;
+    zoom.merker.forEach((m) => { m.removeFromParent(); m.geometry.dispose(); m.material.dispose(); });
+    zoom = null;
+  }
+  // Tastatur i zoomvinduet: piltaster eller A/D velger, E/Enter/mellomrom undersøker
+  function zoomTast(e) {
+    if (!zoom || !zoom.canvas.isConnected) return false;
+    const n = zoom.valg.length, pil = { ArrowRight: 1, ArrowDown: 1, KeyD: 1, KeyS: 1, ArrowLeft: -1, ArrowUp: -1, KeyA: -1, KeyW: -1 }[e.code];
+    if (pil) { velgZoom(zoom, zoom.valgt < 0 ? (pil > 0 ? 0 : n - 1) : (zoom.valgt + pil + n) % n); e.preventDefault(); return true; }
+    if (["KeyE", "Enter", "Space"].includes(e.code)) {
+      if (e.target && e.target.tagName === "BUTTON" && e.code !== "KeyE") return true;   // knappen selv tar seg av Enter og mellomrom
+      e.preventDefault(); if (!e.repeat && zoom.valgt >= 0) undersokIZoom(zoom, zoom.valgt); return true;
+    }
+    return false;
+  }
+
+  // Kalles i hvert bilde, før rommet tegnes
+  function tegnZoom(dt) {
+    visAntallLost();
+    if (zoom && !zoom.canvas.isConnected) ryddZoom();
+    if (tilstand === "slutt") zoomTilbake = null;
+    if (zoomTilbake && tilstand === "spill") {
+      const b = zoomTilbake; zoomTilbake = null;
+      if (zoomKanTilbake()) apneZoom(b);
+      return;
+    }
+    const z = zoom; if (!z) return;
+    const b = Math.floor(z.ramme.clientWidth), h = Math.floor(Math.min(b * 0.58, window.innerHeight * 0.6));
+    if (b < 2 || h < 2) return;
+    if (z.b !== b || z.h !== h) { z.b = b; z.h = h; z.skitten = true; }
+    if (z.t < 1) { z.t = Math.min(1, z.t + dt / 0.45); z.skitten = true; }
+    if (!z.skitten) return;
+    z.skitten = false;
+    const pr = renderer.getPixelRatio(), k = z.kamera, g = z.bord.gruppe;
+    if (z.canvas.width !== Math.floor(b * pr) || z.canvas.height !== Math.floor(h * pr)) { z.canvas.width = Math.floor(b * pr); z.canvas.height = Math.floor(h * pr); }
+    z.canvas.style.height = h + "px";
+    k.aspect = b / h;
+    const tanV = Math.tan(k.fov * Math.PI / 360), se = z.cfg.se;
+    const d = Math.max(se.b / (tanV * k.aspect), se.h / tanV) + (z.bord.boks ? z.bord.boks[1] : z.bord.radius) * 0.75;
+    const avst = d * (1 + 1.2 * (1 - glatt(z.t))), elev = se.vinkel, v = g.rotation.y, mal = new THREE.Vector3(g.position.x, se.y, g.position.z);
+    k.position.set(mal.x + Math.sin(v) * Math.cos(elev) * avst, mal.y + Math.sin(elev) * avst, mal.z + Math.cos(v) * Math.cos(elev) * avst);
+    k.lookAt(mal); k.updateProjectionMatrix(); k.updateMatrixWorld(true);
+    // Bare bordet, tingene og selve rommet vises: figuren og andre møbler nær bordet skjules mens bildet tegnes
+    const skjult = [avatar].concat(objekter.filter((o) => !z.valg.includes(o) && o.gruppe.position.distanceTo(g.position) < 2.6).map((o) => o.gruppe)).filter((x) => x.visible);
+    const ringer = objekter.map((o) => o.ring).filter((x) => x && x.visible);
+    skjult.concat(ringer).forEach((x) => { x.visible = false; });
+    z.merker.forEach((m, i) => { m.visible = i === z.valgt || z.valg[i] !== z.bord; m.material.color.set(i === z.valgt ? ZOOM_FARGE : ZOOM_RING); m.material.opacity = i === z.valgt ? 1 : 0.75; });
+    z.merker.forEach((m) => { if (m.userData.motKamera) m.quaternion.copy(k.quaternion); });
+    const apne = g.userData.apne;   // lokk og dører er åpne bare i zoombildet
+    if (apne) apne(glatt(z.t));
+    if (z.cfg.skjult) z.ting.forEach((o) => { o.gruppe.visible = true; });
+    const full = renderer.getSize(new THREE.Vector2());
+    renderer.setViewport(0, 0, b, h);
+    renderer.render(scene, k);
+    const kilde = renderer.domElement, c = z.canvas.getContext("2d");
+    c.drawImage(kilde, 0, kilde.height - z.canvas.height, z.canvas.width, z.canvas.height, 0, 0, z.canvas.width, z.canvas.height);
+    renderer.setViewport(0, 0, full.x, full.y);
+    skjult.concat(ringer).forEach((x) => { x.visible = true; });
+    z.merker.forEach((m) => { m.visible = false; });
+    if (apne) apne(0);
+    if (z.cfg.skjult) z.ting.forEach((o) => { o.gruppe.visible = false; });
+    z.haker.forEach((e, i) => { const p = zoomPunkt(z, i, true); e.style.left = p.x + "px"; e.style.top = p.y + "px"; });
+  }
+  // Hvor en ting (eller bordkanten) er i zoombildet, i piksler
+  function zoomPunkt(z, i, over) {
+    const o = z.valg[i], v = new THREE.Vector3();
+    if (o === z.bord) { const c = z.cfg.ramme; if (c.flat) v.set(-c.b / 2 + 0.03, c.y - (c.h / 2 - 0.015) * Math.sin(c.helling || 0), c.h / 2 - 0.015); else v.set(-c.b / 2 + 0.02, z.cfg.se.y, c.z); o.gruppe.localToWorld(v); }
+    else { o.gruppe.children.find((m) => m.userData.treffsone).getWorldPosition(v); if (over) v.y = o.gruppe.position.y + o.hoyde + 0.03; }
+    v.project(z.kamera);
+    return { x: (v.x + 1) / 2 * z.b, y: (1 - v.y) / 2 * z.h };
+  }
   /* ---------------------------------------------------------------
      Klikk / trykk i 3D
      --------------------------------------------------------------- */
@@ -2715,7 +3451,7 @@ window.THREE = THREE_LIB;
     objekter.forEach((o) => { if (!o.skjult && !o.fjernet) mal.push(o.gruppe); });
     dorer.forEach((d) => { if (d.synlig) mal.push(d.gruppe); });
     mal.push(rom.gulv);
-    const treff = raycaster.intersectObjects(mal, true);
+    const treff = klikkbareTreff(raycaster.intersectObjects(mal, true));
     if (!treff.length) return;
     const finnRef = (o) => { let m = o, r = null; while (m && !r) { r = m.userData.ref; m = m.parent; } return r; };
     let ref = null;
@@ -2726,7 +3462,10 @@ window.THREE = THREE_LIB;
     const litenSone = treff.find((t) => t.object.userData.liten);
     if (litenSone && (!ekte || litenSone.distance <= ekte.distance + 0.05) && (!gulvTreff || litenSone.distance <= gulvTreff.distance)) ref = finnRef(litenSone.object);
     else if (ekte && (!gulvTreff || ekte.distance <= gulvTreff.distance + 0.01)) ref = finnRef(ekte.object);
+    else if (gulvTreff && ringVedPunkt(gulvTreff.point)) ref = ringVedPunkt(gulvTreff.point);   // den minste ringen vinner
     else if (sone) ref = finnRef(sone.object);
+    if (ref && ref.paaBord) ref = ref.paaBord;
+    if (ref && ref.av) { sistKlikk = "av"; return; }
     sistKlikk = ref ? (ref.dor ? "dor" : ref.id) : "gulv";
     if (ref) {
       if (erNaer(ref)) samhandle(ref);
@@ -2748,10 +3487,11 @@ window.THREE = THREE_LIB;
 
   let sistSamhandlet = null, sistKlikk = null;   // brukes bare av testverktøy
   function samhandle(t) {
-    if (tilstand !== "spill") return;
+    if ((tilstand !== "spill" && !zoom) || t.av) return;
     sistSamhandlet = t.dor ? "dor" : t.id;
     lyd("klikk");
     if (t.dor) return velgDor(t);
+    if (t.zoomTing && !zoom) return apneZoom(t);
     // Hvilken oppgave er aktiv her nå?
     let i = -1;
     if (fase === 2 && t.oppg[1] && !t.lost[1]) i = 1;
@@ -2759,15 +3499,15 @@ window.THREE = THREE_LIB;
     if (i >= 0) {
       const q = t.oppg[i];
       if (!q.sporsmal) {
-        if (q.melding && !q.tekst && !q.bilde) return visToast(q.melding, Math.min(4500, 1500 + q.melding.length * 40));
+        if (q.melding && !q.tekst && !q.bilde) return visSted(q.melding, Math.min(4500, 1500 + q.melding.length * 40));
         return visInfo(q);                         // en lapp å lese
       }
       return apneOppgave(t, i);
     }
     if (t.venterDel) return plasserDel(t);
-    if (t.lost[0] || t.lost[1]) return visToast(tx("alleredeLost"));
+    if (t.lost[0] || t.lost[1]) return visSted(tx("alleredeLost"));
     const tomt = OPPSETT.tommeMeldinger || TX.ingentingHer;
-    visToast(tomt[tilfeldig(tomt.length)], 1500);
+    visSted(tomt[tilfeldig(tomt.length)], 1500);
   }
 
   /* ---------------------------------------------------------------
@@ -2810,8 +3550,23 @@ window.THREE = THREE_LIB;
     const k = lag("button", "lukk", "×"); k.title = tx("lukk"); k.onclick = lukkPanel; p.appendChild(k);
   }
   function knapp(tekst, klasse, fn) { const b = lag("button", "knapp " + (klasse || ""), tekst); b.onclick = fn; return b; }
+  // Bilder i oppgaver og i fella kan klikkes for å vises i full størrelse (motorversjon 4.5)
   function bildeOgTekst(p, cfg) {
-    if (cfg.bilde) { const im = lag("img", "bilde"); im.src = cfg.bilde; im.alt = ""; p.appendChild(im); }
+    if (!cfg.bilde) return;
+    const src = cfg.bilde, im = lag("img", "bilde forstorrbar"); im.src = src; im.alt = ""; im.title = tx("forstorr");
+    im.onclick = (e) => { e.stopPropagation(); visStortBilde(src); };
+    p.appendChild(im);
+  }
+  function visStortBilde(src) {
+    const bak = lag("div"); bak.id = "stortbilde";
+    const im = lag("img"); im.src = src; im.alt = "";
+    const k = lag("button", "lukk", "×"); k.title = tx("lukk");
+    const lukk = () => { bak.remove(); window.removeEventListener("keydown", tast, true); };
+    const tast = (e) => { if (e.key === "Escape" || e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); lukk(); } };
+    bak.onclick = lukk; k.onclick = (e) => { e.stopPropagation(); lukk(); };
+    bak.appendChild(im); bak.appendChild(k);
+    (document.fullscreenElement || document.body).appendChild(bak);
+    window.addEventListener("keydown", tast, true);
   }
 
   function visInfo(q) {
@@ -2873,15 +3628,14 @@ window.THREE = THREE_LIB;
     const feilSvar = () => {
       lyd("feil");
       tilbake.className = "tilbakemelding feil";
-      if (straffSvar > 0) { tilbake.textContent = tx("feilStraff", { s: straffSvar }); straff(straffSvar); }
+      if (straffSvar > 0) { tilbake.textContent = txStraff("feilStraff", { s: straffSvar }); straff(straffSvar); }
       else tilbake.textContent = tx("feil");
       morklegg(OPPSETT.morklegging.feilSvar);
     };
 
     if (q.alternativer) {
       const liste = lag("div", "alternativer");
-      let rekke = q.alternativer.map((a, i) => ({ a, i: i + 1 }));
-      if (q.bland !== undefined ? q.bland : OPPSETT.blandAlternativer) rekke = bland(rekke);
+      const rekke = bland(q.alternativer.map((a, i) => ({ a, i: i + 1 })));   // stokkes alltid (motorversjon 4.10)
       rekke.forEach(({ a, i }, n) => {
         const b = lag("button");
         b.appendChild(lag("span", "bokstav", "ABCDEFGH"[n] + ")"));
@@ -2903,14 +3657,15 @@ window.THREE = THREE_LIB;
         if (godkjent.includes(normaliser(inp.value))) { inp.className = "riktig"; inp.disabled = true; send.disabled = true; riktigSvar(); }
         else { inp.className = ""; void inp.offsetWidth; inp.className = "feil"; feilSvar(); inp.select(); }
       });
-      inp.addEventListener("keydown", (e) => { if (e.key === "Enter") send.click(); e.stopPropagation(); });
+      // preventDefault: ellers «trykker» samme Enter også på OK-knappen i «Riktig!»-boksen, så den hopper over (motorversjon 4.9)
+      inp.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); send.click(); } e.stopPropagation(); });
       felt.appendChild(inp); felt.appendChild(send); p.appendChild(felt);
       setTimeout(() => inp.focus(), 50);
     }
     p.appendChild(tilbake);
     if (q.hint) {
       const straffHint = OPPSETT.modus === "tid" ? (OPPSETT.tid.straffHint || 0) : 0;
-      const hb = knapp(tx("hint") + (straffHint ? ` (−${straffHint} s)` : ""), "diskret", () => {
+      const hb = knapp(tx("hint") + (straffHint ? ` (${nedtelling() ? "−" : "+"}${straffHint} s)` : ""), "diskret", () => {
         if (straffHint) straff(straffHint);
         const h = lag("div", "hintboks", "💡 " + q.hint); hb.replaceWith(h);
       });
@@ -2935,10 +3690,15 @@ window.THREE = THREE_LIB;
     clearTimeout(toastTimer); toastTimer = setTimeout(() => el.toast.classList.remove("vis"), ms || 1800);
   }
 
+  // Klokka (motorversjon 4.8): «klokke.retning» "ned" (standard i tidsmodus) eller "opp" (standard med ett forsøk)
+  const nedtelling = () => OPPSETT.klokke.retning === "ned";
+  // Tekster med tidsstraff: «−10 sekunder» når klokka teller ned, «+10 sekunder» når den teller opp
+  const txStraff = (n, v) => { const s = tx(n, v); return nedtelling() ? s : String(s).replace("−", "+"); };
   function straff(sek) {
-    if (OPPSETT.modus !== "tid") return;
-    tidIgjen -= sek;
-    const f = lag("div", "flytetekst", "−" + sek + " s");
+    if (OPPSETT.modus !== "tid" || !(sek > 0)) return;
+    if (nedtelling()) tidIgjen -= sek; else tidBrukt += sek;
+    if (OPPSETT.klokke.vis === false) return;
+    const f = lag("div", "flytetekst", (nedtelling() ? "−" : "+") + sek + " s");
     const k = el.klokke.getBoundingClientRect();
     f.style.left = (k.left + k.width / 2 - 40) + "px"; f.style.top = (k.bottom + 50) + "px";
     el.hud.appendChild(f); setTimeout(() => f.remove(), 1500);
@@ -3070,7 +3830,7 @@ window.THREE = THREE_LIB;
       } else {
         lyd("feil");
         tilbake.className = "tilbakemelding feil";
-        tilbake.textContent = straffPl ? tx("passerIkkeStraff", { s: straffPl }) : tx("passerIkke");
+        tilbake.textContent = straffPl ? txStraff("passerIkkeStraff", { s: straffPl }) : tx("passerIkke");
         if (straffPl) straff(straffPl);
         delBoks.classList.remove("rist"); void delBoks.offsetWidth; delBoks.classList.add("rist");
       }
@@ -3256,7 +4016,7 @@ window.THREE = THREE_LIB;
      --------------------------------------------------------------- */
   function stokkRom(r) {
     const n = Object.assign({}, r);
-    const steder = romPlan(r.tema, 12, 9).map((p) => p.id).filter((id) => !(r.fjern || []).includes(id)).concat((r.ekstra || []).map((e) => e.id));
+    const steder = romPlan(r.tema, 12, 9).map((p) => p.id).filter((id) => !fjernede(r).has(id)).concat((r.ekstra || []).map((e) => e.id)).filter((id) => !avslatte(r).has(id));   // avslåtte steder får ingen oppgaver
     // Spørsmål flyttes til tilfeldige steder. Rene beskjeder blir der de er (hvis ingen oppgave havner der).
     const fordel = (liste, unnga) => {
       const ut = {}, sporsmal = [];
@@ -3354,7 +4114,7 @@ window.THREE = THREE_LIB;
       if (!ferdigNa) requestAnimationFrame(tegn);
     };
     let ferdigNa = false;
-    setTimeout(() => { ferdigNa = true; g.clearRect(0, 0, B, H); m.classList.remove("vis"); morkt = false; if (ferdig) ferdig(); }, sek * 1000);
+    setTimeout(() => { ferdigNa = true; g.clearRect(0, 0, B, H); m.classList.remove("vis"); morkt = false; if (ferdig && tilstand !== "slutt") ferdig(); }, sek * 1000);   // ikke noe mer når spillet er slutt
     requestAnimationFrame(tegn);
   }
 
@@ -3388,7 +4148,7 @@ window.THREE = THREE_LIB;
      kommer man tilbake til samme rom og må velge en annen dør.
      --------------------------------------------------------------- */
   const fellePlass = () => (OPPSETT.felle && FELLER[OPPSETT.felle.sted]) ? OPPSETT.felle.sted : "fangehull";
-  const felleInn = () => { const f = FELLER[fellePlass()]; return f[OPPSETT.instruksSprak] || f.en; };
+  const felleInn = () => fengselTekst(fellePlass(), "inn");
   let aktivGate = null;
 
   function gaIFelle(d) {
@@ -3397,13 +4157,13 @@ window.THREE = THREE_LIB;
       lagretRom = { scene, rom, objekter, dorer, avatar, dor: d };
       ryddEtiketter();
       el.ledetrader.style.display = "none"; el.nokkel.style.display = "none"; el.romnavn.style.display = "none"; el.klokke.parentNode.style.justifyContent = "flex-end";
-      byggFelle(fellePlass());
+      byggFelleScene(fellePlass());
       const gater = [].concat(OPPSETT.felle.gate || STANDARD_GATE[OPPSETT.innholdSprak] || STANDARD_GATE.en);
       aktivGate = gater[felleBesok % gater.length];
       felleBesok++; felleForsok = 0;
       fadeInn();
       const tekst = OPPSETT.felle.tekst || tx("felleTekst", { inn: felleInn() });
-      visMelding(OPPSETT.felle.tittel || tx("felleTittel"), tekst + (OPPSETT.modus === "tid" ? "\n\n⏱ " + tx("felleKlokke") : ""), tx("ok"), visKodelas, "felle");
+      visMelding(OPPSETT.felle.tittel || tx("felleTittel"), tekst + (nedtelling() ? "\n\n⏱ " + tx("felleKlokke") : ""), tx("ok"), visKodelas, "felle");
       el.overlegg.style.background = "rgba(0,0,0,.2)"; el.overlegg.style.alignItems = "flex-end";
     });
   }
@@ -3458,7 +4218,7 @@ window.THREE = THREE_LIB;
     const visKjop = () => {
       if (ettForsok || kjop || !(OPPSETT.felle.kjopFriSekunder > 0) || felleForsok < (OPPSETT.felle.kjopFriEtter || 5)) return;
       const sek = OPPSETT.felle.kjopFriSekunder;
-      kjop = knapp(tx("kjopFri", { tid: formaterTid(sek) }), "kjop", () => {
+      kjop = knapp(txStraff("kjopFri", { tid: formaterTid(sek) }), "kjop", () => {
         if (morkt || ferdig) return;
         ferdig = true; straff(sek); lyd("las"); utAvFelle();
       });
@@ -3541,6 +4301,7 @@ window.THREE = THREE_LIB;
     boyle.position.set(0, 0.085, 0); l.add(boyle);
     return { gruppe: l, boyle, y0: 0.085 };
   }
+
   function lyspære(g, x, z, h, farge) {
     syl(g, 0.01, 0.01, 3 - h, "#222", x, h + (3 - h) / 2, z, 6);
     const p = kule(g, 0.08, "#fff6d0", x, h, z, { emissive: farge || "#ffd27a", emissiveIntensity: 2 });
@@ -3550,6 +4311,36 @@ window.THREE = THREE_LIB;
   function gitterVegg(g, bredde, H, z, x0) {
     for (let x = -bredde / 2 + 0.15; x <= bredde / 2 - 0.15; x += 0.3) syl(g, 0.03, 0.03, H, "#2a2a2e", (x0 || 0) + x, H / 2, z, 8, { metalness: .8, roughness: .4 });
     [0.25, H - 0.25].forEach((y) => boks(g, bredde, 0.07, 0.07, "#2a2a2e", x0 || 0, y, z, { metalness: .8 }));
+  }
+
+  /* Fem fengsler med navn og tekster på norsk, engelsk og tysk:
+     navn = overskrift i rommet, inn = «i …», fall = hvordan man havnet der, ut = «ut av …» */
+  const FELLER = {
+    bottekott:     { inn: { no: "i bøttekottet",   en: "in the broom closet", de: "in der Besenkammer" },
+                     navn: { no: "Bøttekottet",    en: "The broom closet",    de: "Die Besenkammer" },
+                     fall: { no: "havnet i bøttekottet", en: "ended up in the broom closet", de: "seid in der Besenkammer gelandet" },
+                     ut:   { no: "ut av bøttekottet", en: "out of the broom closet", de: "aus der Besenkammer" } },
+    bur:           { inn: { no: "i et bur",        en: "in a cage",           de: "in einem Käfig" },
+                     navn: { no: "Buret",          en: "The cage",            de: "Der Käfig" },
+                     fall: { no: "havnet i et bur", en: "ended up in a cage", de: "seid in einem Käfig gelandet" },
+                     ut:   { no: "ut av buret",    en: "out of the cage",     de: "aus dem Käfig" } },
+    fengselscelle: { inn: { no: "i fengselscella", en: "in a prison cell",    de: "in einer Gefängniszelle" },
+                     navn: { no: "Fengselscella",  en: "The prison cell",     de: "Die Gefängniszelle" },
+                     fall: { no: "havnet i fengselscella", en: "ended up in a prison cell", de: "seid in einer Gefängniszelle gelandet" },
+                     ut:   { no: "ut av fengselscella", en: "out of the prison cell", de: "aus der Gefängniszelle" } },
+    fangehull:     { inn: { no: "i fangehullet",   en: "in the dungeon",      de: "im Kerker" },
+                     navn: { no: "Fangehullet",    en: "The dungeon",         de: "Der Kerker" },
+                     fall: { no: "falt ned i fangehullet", en: "fell into the dungeon", de: "seid in den Kerker gefallen" },
+                     ut:   { no: "ut av fangehullet", en: "out of the dungeon", de: "aus dem Kerker" } },
+    grotte:        { inn: { no: "i en grotte",     en: "in a cave",           de: "in einer Höhle" },
+                     navn: { no: "Grotta",         en: "The cave",            de: "Die Höhle" },
+                     fall: { no: "falt ned i en grotte", en: "fell into a cave", de: "seid in eine Höhle gefallen" },
+                     ut:   { no: "ut av grotta",   en: "out of the cave",     de: "aus der Höhle" } }
+  };
+  // Teksten for et fengsel på instruksspråket (form: navn, inn, fall eller ut)
+  function fengselTekst(sted, form) {
+    const f = (FELLER[sted] || FELLER.fangehull)[form];
+    return f[OPPSETT.instruksSprak] || f.en;
   }
 
   const FELLE_SCENER = {
@@ -3633,7 +4424,7 @@ window.THREE = THREE_LIB;
       } }
   };
 
-  function byggFelle(sted) {
+  function byggFelleScene(sted) {
     const S = FELLE_SCENER[sted] || FELLE_SCENER.fangehull;
     scene = new THREE.Scene();
     scene.background = new THREE.Color(S.himmel);
@@ -3697,9 +4488,96 @@ window.THREE = THREE_LIB;
     const p = apnePanel("slutt");
     p.appendChild(lag("h1", "", OPPSETT.slutt && OPPSETT.slutt.frihetTittel || tx("frihetTittel")));
     p.appendChild(lag("p", "", OPPSETT.slutt && OPPSETT.slutt.frihetTekst || tx("frihetTekst")));
-    p.appendChild(lag("p", "", tx("tidBrukt", { tid: formaterTid(tidBrukt) }) + (OPPSETT.modus === "tid" ? "   ·   " + tx("tidIgjen", { tid: formaterTid(tidIgjen) }) : "")));
-    const rad = lag("div", "knapperad midt"); rad.appendChild(knapp(tx("spillIgjen"), "hoved", () => location.reload())); p.appendChild(rad);
+    p.appendChild(lag("p", "", tx("tidBrukt", { tid: formaterTid(tidBrukt) }) + (nedtelling() ? "   ·   " + tx("tidIgjen", { tid: formaterTid(tidIgjen) }) : "")));
+    const rad = lag("div", "knapperad midt"); rad.appendChild(knapp(tx("spillIgjen"), "hoved", () => location.reload()));
+    rad.appendChild(knapp(tx("lagrePdf"), "", () => lagrePdf(p))); p.appendChild(rad);
     el.overlegg.style.background = "rgba(10,12,20,.25)";
+  }
+
+  /* Lagre som PDF (motorversjon 4.4): resultatboksen tegnes på et lerret og pakkes
+     i en liten PDF (A4) som lastes rett ned. Ingen eksterne biblioteker. */
+  function lagrePdf(panel) {
+    try {
+      const S = 2, B = 680, PAD = 40;
+      const datoTekst = tx("pdfDato", { dato: new Date().toLocaleDateString(({ no: "nb-NO", en: "en-GB", de: "de-DE" })[document.documentElement.lang] || "en-GB", { day: "numeric", month: "long", year: "numeric" }) });
+      const linjer = [];
+      const lerret = document.createElement("canvas"), ctx = lerret.getContext("2d");
+      const brytt = (tekst, font) => {
+        ctx.font = font; const ut = [];
+        String(tekst).split("\n").forEach((avsnitt) => {
+          let l = "";
+          avsnitt.split(" ").forEach((ord) => {
+            const prov = l ? l + " " + ord : ord;
+            if (l && ctx.measureText(prov).width > B - 2 * PAD) { ut.push(l); l = ord; } else l = prov;
+          });
+          ut.push(l);
+        });
+        return ut;
+      };
+      const leggTil = (tekst, cs, ekstra) => {
+        const str = parseFloat(cs.fontSize) || 22;
+        const font = cs.fontWeight + " " + str + "px " + cs.fontFamily;
+        const lh = cs.lineHeight === "normal" ? str * 1.25 : parseFloat(cs.lineHeight);
+        brytt(tekst, font).forEach((t) => linjer.push({ t, font, lh, farge: ekstra && ekstra.farge || cs.color }));
+        linjer.push({ luft: ekstra && ekstra.luft != null ? ekstra.luft : (parseFloat(cs.marginBottom) || 0) });
+      };
+      const pcs = getComputedStyle(panel);
+      const skrift = pcs.fontFamily;
+      if (OPPSETT.tittel) leggTil(OPPSETT.tittel, { fontSize: "18px", fontWeight: "600", fontFamily: skrift, lineHeight: "normal", color: "#6a6f80" }, { luft: 14 });
+      Array.from(panel.children).forEach((c) => {
+        if (c.classList.contains("knapperad") || !c.textContent.trim()) return;
+        leggTil(c.innerText || c.textContent, getComputedStyle(c));
+      });
+      leggTil(datoTekst, { fontSize: "18px", fontWeight: "400", fontFamily: skrift, lineHeight: "normal", color: "#6a6f80" }, { luft: 0 });
+      const H = Math.ceil(PAD * 2 + linjer.reduce((s, l) => s + (l.luft != null ? l.luft : l.lh), 0));
+      lerret.width = B * S; lerret.height = H * S;
+      ctx.scale(S, S);
+      ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, B, H);
+      ctx.fillStyle = pcs.backgroundColor || "#fffdf7";
+      ctx.strokeStyle = "#ff8a1f"; ctx.lineWidth = 4;
+      ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(2, 2, B - 4, H - 4, 18); else ctx.rect(2, 2, B - 4, H - 4);
+      ctx.fill(); ctx.stroke();
+      ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      let y = PAD;
+      linjer.forEach((l) => {
+        if (l.luft != null) { y += l.luft; return; }
+        ctx.font = l.font; ctx.fillStyle = l.farge;
+        ctx.fillText(l.t, B / 2, y + l.lh / 2); y += l.lh;
+      });
+      const b64 = lerret.toDataURL("image/jpeg", 0.92).split(",")[1];
+      const bin = atob(b64), jpg = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) jpg[i] = bin.charCodeAt(i);
+      const blob = jpegTilPdf(jpg, lerret.width, lerret.height, B, H);
+      const d = new Date(), to = (n) => String(n).padStart(2, "0");
+      const ascii = { "æ": "ae", "ø": "o", "å": "a", "Æ": "Ae", "Ø": "O", "Å": "A", "ä": "ae", "ö": "oe", "ü": "ue", "Ä": "Ae", "Ö": "Oe", "Ü": "Ue", "ß": "ss" };
+      const navn = (String(OPPSETT.tittel || "").replace(/[æøåÆØÅäöüÄÖÜß]/g, (c) => ascii[c]).normalize("NFD").replace(/[^A-Za-z0-9 ._-]+/g, "").replace(/\s+/g, " ").trim() || "Escape room") + " " + d.getFullYear() + "-" + to(d.getMonth() + 1) + "-" + to(d.getDate()) + ".pdf";
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a"); a.href = url; a.download = navn; a.style.display = "none";
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 60000);
+    } catch (e) { console.warn("Kunne ikke lage PDF", e); }
+  }
+  /* Én A4-side (595 × 842 pt) med JPEG-bildet midt på i bredden, øverst. */
+  function jpegTilPdf(jpg, pw, ph, b, h) {
+    const enc = new TextEncoder(), deler = [], pos = [];
+    let len = 0;
+    const skriv = (x) => { const u = typeof x === "string" ? enc.encode(x) : x; deler.push(u); len += u.length; };
+    const obj = (n, f) => { pos[n] = len; skriv(n + " 0 obj\n"); f(); skriv("\nendobj\n"); };
+    const sideB = 595, sideH = 842, marg = 50;
+    const dw = Math.min(sideB - 2 * marg, b * 0.75), dh = dw * h / b;
+    const x = (sideB - dw) / 2, y = sideH - marg - dh;
+    const innhold = "q " + dw.toFixed(2) + " 0 0 " + dh.toFixed(2) + " " + x.toFixed(2) + " " + y.toFixed(2) + " cm /Im0 Do Q";
+    skriv("%PDF-1.4\n");
+    obj(1, () => skriv("<< /Type /Catalog /Pages 2 0 R >>"));
+    obj(2, () => skriv("<< /Type /Pages /Kids [3 0 R] /Count 1 >>"));
+    obj(3, () => skriv("<< /Type /Page /Parent 2 0 R /MediaBox [0 0 " + sideB + " " + sideH + "] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>"));
+    obj(4, () => { skriv("<< /Type /XObject /Subtype /Image /Width " + pw + " /Height " + ph + " /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length " + jpg.length + " >>\nstream\n"); skriv(jpg); skriv("\nendstream"); });
+    obj(5, () => skriv("<< /Length " + innhold.length + " >>\nstream\n" + innhold + "\nendstream"));
+    const xref = len;
+    skriv("xref\n0 6\n0000000000 65535 f \n");
+    for (let n = 1; n <= 5; n++) skriv(String(pos[n]).padStart(10, "0") + " 00000 n \n");
+    skriv("trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n" + xref + "\n%%EOF\n");
+    return new Blob(deler, { type: "application/pdf" });
   }
 
   function lagKonfetti() {
@@ -3733,7 +4611,7 @@ window.THREE = THREE_LIB;
       el.ledetrader.style.display = "none"; el.nokkel.style.display = "none"; el.romnavn.style.display = "none"; el.klokke.parentNode.style.justifyContent = "flex-end";
       if (OPPSETT.modus !== "tid") el.klokke.style.visibility = "hidden";
       lagretRom = null;
-      byggFelle(fellePlass());
+      byggFelleScene(fellePlass());
       fadeInn();
       const p = apnePanel("slutt mork");
       p.appendChild(lag("h1", "", tittel));
@@ -3761,7 +4639,7 @@ window.THREE = THREE_LIB;
 
     if (tilstand === "spill" || tilstand === "panel") {
       tidBrukt += dt;
-      if (OPPSETT.modus === "tid") { tidIgjen -= dt; if (tidIgjen <= 0) { tidIgjen = 0; tidUte(); } }
+      if (nedtelling()) { tidIgjen -= dt; if (tidIgjen <= 0) { tidIgjen = 0; tidUte(); } }
     }
     oppdaterKlokke();
 
@@ -3780,11 +4658,11 @@ window.THREE = THREE_LIB;
       if (naermeste && naermeste.etikett) naermeste.etikett.classList.remove("naer");
       naermeste = ny;
       if (naermeste && naermeste.etikett) naermeste.etikett.classList.add("naer");
-      el.melding.textContent = naermeste ? tx("undersok") : "";
+      el.melding.textContent = naermeste ? (naermeste.zoomTing ? zoomTx("naer") : tx("undersok")) : "";
       if (naermeste && naermeste.dor) el.melding.textContent = tx("velgDor", { dor: naermeste.uiNavn });
     }
     const puls = 0.55 + Math.sin(na / 220) * 0.35;
-    objekter.forEach((o) => { if (o.ring) o.ring.material.opacity = o === naermeste ? puls : 0; });
+    objekter.forEach((o) => { if (o.ring) { if (o.ring.userData.finnFlate) leggRingPaFlate(o); o.ring.material.opacity = ringStyrke(o, puls); } });
     dorer.forEach((d) => { d.gruppe.scale.setScalar(d === naermeste ? 1 + Math.sin(na / 220) * 0.01 + 0.01 : 1); });
 
     if (rom && rom.fakler) rom.fakler.forEach((f, i) => { const s = 1 + Math.sin(na / 90 + i * 2) * 0.08 + Math.sin(na / 37 + i) * 0.05; f.l.intensity = (rom.W > 7 ? 3 : 8) * s; f.flamme.scale.setScalar(s); });
@@ -3796,6 +4674,7 @@ window.THREE = THREE_LIB;
       if (kameraRist > 0) { kameraRist -= dt; kamera.position.x += (Math.random() - .5) * 0.25 * kameraRist; kamera.position.y += (Math.random() - .5) * 0.25 * kameraRist; }
     }
 
+    tegnZoom(dt);
     renderer.render(scene, kamera);
     oppdaterEtiketter();
   }
@@ -3811,14 +4690,15 @@ window.THREE = THREE_LIB;
     }
   }
 
-  let sisteKlokke = "";
+  let sisteKlokke = null;
   function oppdaterKlokke() {
     let tekst;
-    if (OPPSETT.modus === "tid") tekst = "⏱ " + formaterTid(tidIgjen);
-    else tekst = OPPSETT.visTidBrukt === false ? "" : "⏱ " + formaterTid(tidBrukt);
+    if (OPPSETT.klokke.vis === false) tekst = "";
+    else if (nedtelling()) tekst = "⏱ " + formaterTid(tidIgjen);
+    else tekst = "⏱ " + formaterTid(tidBrukt);
     if (tekst !== sisteKlokke) {
       sisteKlokke = tekst; el.klokke.textContent = tekst; el.klokke.style.display = tekst ? "" : "none";
-      el.klokke.classList.toggle("lav", OPPSETT.modus === "tid" && tidIgjen < 60);
+      el.klokke.classList.toggle("lav", nedtelling() && tidIgjen < 60);
     }
   }
 
@@ -3830,6 +4710,7 @@ window.THREE = THREE_LIB;
     window.addEventListener("keydown", (e) => {
       if (morkt) { e.preventDefault(); e.stopPropagation(); return; }
       if (e.target && e.target.tagName === "INPUT") return;
+      if (zoomTast(e)) return;
       const r = TASTEKART[e.code];
       if (r && tilstand === "spill") { taster[r] = true; e.preventDefault(); }
       if ((e.code === "KeyE" || e.code === "Enter" || e.code === "Space") && tilstand === "spill" && naermeste) { e.preventDefault(); samhandle(naermeste); }
@@ -3844,10 +4725,31 @@ window.THREE = THREE_LIB;
   /* ---------------------------------------------------------------
      Start
      --------------------------------------------------------------- */
+  // Like navn på like valg i alle versjonene (se felles/LES-MEG.md). De gamle navnene virker
+  // fortsatt: et nytt navn brukes bare når det gamle navnet ikke står i innholdsfila.
+  function likeNavn(cfg, kart) {
+    if (!cfg || typeof cfg !== "object") return cfg;
+    const c = Object.assign({}, cfg);
+    const hent = (o, sti) => sti.split(".").reduce((x, k) => (x && typeof x === "object") ? x[k] : undefined, o);
+    Object.keys(kart).forEach((nytt) => {
+      const verdi = hent(c, nytt), gammelt = kart[nytt];
+      if (verdi === undefined || hent(c, gammelt) !== undefined) return;
+      const deler = gammelt.split(".");
+      let o = c;
+      deler.slice(0, -1).forEach((k) => { o[k] = Object.assign({}, o[k] || {}); o = o[k]; });
+      o[deler[deler.length - 1]] = verdi;
+    });
+    return c;
+  }
   function start(cfg) {
-    const c = Object.assign({ instruksSprak: "no", modus: "tid", blandAlternativer: true, lyd: true, rullering: true, fullskjermknapp: true }, cfg || {});
+    cfg = likeNavn(cfg, { tilfeldig: "rullering", "feilSvar.straff": "tid.straffFeilSvar", "feilSvar.morke": "morklegging.feilSvar", "klokke.minutter": "tid.minutter" });   // nye, felles navn → navnene denne motoren bruker
+    const c = Object.assign({ instruksSprak: "no", modus: "tid", lyd: true, rullering: true, fullskjermknapp: true }, cfg || {});
     c.tid = Object.assign({ minutter: 20, straffFeilDor: 60, straffFeilSvar: 0, straffHint: 0 }, (cfg && cfg.tid) || {});
     c.morklegging = Object.assign({ feilSvar: 4, feilKode: 10 }, (cfg && cfg.morklegging) || {});
+    // Klokka er skilt fra modus: standard teller den ned i tidsmodus og opp med ett forsøk. «minutter» er det samme som «tid.minutter».
+    c.klokke = Object.assign({ retning: c.modus === "ettForsok" ? "opp" : "ned", vis: true }, (cfg && cfg.klokke) || {});
+    c.klokke.minutter = c.tid.minutter;
+    if (cfg && cfg.visTidBrukt !== undefined && c.klokke.retning === "opp") c.klokke.vis = cfg.visTidBrukt !== false;   // det gamle navnet virker fortsatt
     if (c.felle !== false) c.felle = Object.assign({ sted: "fangehull", maksForsok: 3, kjopFriEtter: 5, kjopFriSekunder: 60 }, (cfg && typeof cfg.felle === "object" && cfg.felle) || {});
     if (!c.innholdSprak) c.innholdSprak = c.instruksSprak;
     const feil = sjekkOppsett(cfg ? c : null);
@@ -3859,7 +4761,7 @@ window.THREE = THREE_LIB;
     INN = INNHOLD_STANDARD[c.innholdSprak] || INNHOLD_STANDARD.en;
     document.documentElement.lang = c.instruksSprak === "no" ? "no" : c.instruksSprak;
     document.title = c.tittel || "Escape room";
-    tidIgjen = c.tid.minutter * 60;
+    tidIgjen = c.klokke.minutter * 60;
 
     const rot = document.getElementById("spill");
     renderer = new THREE.WebGLRenderer({ antialias: true });
@@ -3887,6 +4789,7 @@ window.THREE = THREE_LIB;
     el.fade = lag("div"); el.fade.id = "fade"; rot.appendChild(el.fade);
     el.morke = lag("div"); el.morke.id = "morke"; el.morke.appendChild(lag("canvas")); rot.appendChild(el.morke);
     el.overlegg = lag("div"); el.overlegg.id = "overlegg"; rot.appendChild(el.overlegg);
+    lagSidefelt(rot, false, !!c.notater);   // notatfeltet (valgfritt, av som standard, motorversjon 4.8)
 
     romIndeks = 0;
     byggRom(c.rom[0]);
@@ -3899,7 +4802,7 @@ window.THREE = THREE_LIB;
     const p = apnePanel("start");
     p.appendChild(lag("h1", "", c.tittel || "Escape room"));
     if (c.intro) p.appendChild(tekstBlokk(c.intro));
-    if (c.modus === "tid") p.appendChild(lag("p", "", "⏱ " + formaterTid(tidIgjen)));
+    if (nedtelling() && c.klokke.vis !== false) p.appendChild(lag("p", "", "⏱ " + formaterTid(tidIgjen)));
     const rad = lag("div", "knapperad midt");
     const sb = knapp(tx("start"), "hoved", () => {
       lyd("klikk");
@@ -3914,8 +4817,28 @@ window.THREE = THREE_LIB;
     setTimeout(() => sb.focus(), 50);
   }
 
-  window.EscapeRoom = { versjon: "4.3", start, TEKSTER, TEMAER, typer: Object.keys(BYGG) };
+  window.EscapeRoom = { versjon: "4.12", start, TEKSTER, TEMAER, typer: Object.keys(BYGG) };
   // Kun for automatisk testing av motoren
+  const zoomMotor = window.EscapeRoom || window.Hengelasrom || window.Passordrom;
+  if (/[?&]testmodus\b/.test(location.search)) zoomMotor._rom = {
+    sted: (id) => { const o = objekter.find((q) => q.id === id); return o.paaBord ? o.paaBord.id : o.zoomTing ? id : null; },
+    // Hvor høyt hver ting i et zoomsted står over flata i romplanen (bare for kontroll av nye ting)
+    bunn: () => objekter.filter((o) => o.paaBord).map((o) => { const b = new THREE.Box3(); o.gruppe.updateMatrixWorld(true); o.gruppe.traverse((c) => { if (c.isMesh && !c.userData.treffsone && !c.userData.markering) b.expandByObject(c); }); return [o.paaBord.id, o.id, +b.min.y.toFixed(3)]; }),
+    steder: () => objekter.filter((o) => o.zoomTing && !o.av).map((o) => o.id),
+    ringer: () => objekter.filter((o) => ringStyrke(o, 1) > 0).map((o) => o.id), naermeste: () => naermeste && naermeste.id, av: () => objekter.filter((o) => o.av).map((o) => o.id),
+    gulv: (id, dx, dz) => { const o = objekter.find((q) => q.id === id), v = new THREE.Vector3(o.gruppe.position.x + dx, 0, o.gruppe.position.z + dz).project(kamera); return { x: (v.x + 1) / 2 * innerWidth, y: (1 - v.y) / 2 * innerHeight }; },
+    // Kan hvert aktive sted i rommet velges med tastatur (være «nærmeste») fra et ledig punkt?
+    ikkeNaabar: () => { const funnet = new Set(), p = avatar.position.clone(); for (let x = -5.7; x < 5.7; x += 0.1) for (let z = -4.2; z < 4.2; z += 0.1) if (ledig(x, z)) { avatar.position.set(x, 0, z); const n = finnNaermeste(); if (n) funnet.add(n.id); } avatar.position.copy(p); return objekter.filter((o) => !o.av && !o.paaBord && !funnet.has(o.id)).map((o) => o.id); }
+  };
+  if (/[?&]testmodus\b/.test(location.search)) zoomMotor._zoom = () => {
+    if (!zoom || !zoom.canvas.isConnected) return null;
+    const r = zoom.canvas.getBoundingClientRect();
+    // Overlapper ringene hverandre på skjermen?
+    const ring = zoom.valg.map((o, i) => { const m = zoom.merker[i]; if (o === zoom.bord) return null; m.updateMatrixWorld(true); const R = m.geometry.parameters.outerRadius; return Array.from({ length: 36 }, (_, k) => { const v = new THREE.Vector3(Math.cos(k * Math.PI / 18) * R, Math.sin(k * Math.PI / 18) * R, 0).applyMatrix4(m.matrixWorld).project(zoom.kamera); return [v.x * zoom.b, v.y * zoom.h]; }); });
+    const inni = (p, poly) => { let c = false; for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) if ((poly[i][1] > p[1]) !== (poly[j][1] > p[1]) && p[0] < (poly[j][0] - poly[i][0]) * (p[1] - poly[i][1]) / (poly[j][1] - poly[i][1]) + poly[i][0]) c = !c; return c; };
+    const overlapp = []; ring.forEach((a, i) => ring.forEach((b, j) => { if (a && b && i < j && (a.some((q) => inni(q, b)) || b.some((q) => inni(q, a)))) overlapp.push([zoom.valg[i].id, zoom.valg[j].id]); }));
+    return { overlapp, klar: zoom.t >= 1, linje: zoom.linje.textContent, valgt: zoom.valgt, valg: zoom.valg.map((o, i) => { const p = zoomPunkt(zoom, i); return { id: o.id, x: r.left + p.x, y: r.top + p.y }; }) };
+  };
   if (/[?&]testmodus\b/.test(location.search)) window.EscapeRoom._dorer = () => dorer.map((d) => {
     const v = new THREE.Vector3(d.x, 1.2, d.z - 0.6).project(kamera);
     return { riktig: d.indeks === riktigDor, sx: (v.x + 1) / 2 * innerWidth, sy: (1 - v.y) / 2 * innerHeight };
@@ -3928,7 +4851,8 @@ window.THREE = THREE_LIB;
   };
   if (/[?&]testmodus\b/.test(location.search)) window.EscapeRoom._tilstand = () => ({ tilstand, fase, romIndeks, iFelle: !!lagretRom, felle: rom.felle || null, morkt, riktigDor, riktigeDorer: OPPSETT._riktigeDorer, ledetrader: ledetrader.map((l) => l.tekst), tidIgjen, tidBrukt, gate: aktivGate && aktivGate.kode, oppgaver: OPPSETT.rom.map((r) => [Object.keys(r.oppgaver || {}).filter((k) => r.oppgaver[k] && r.oppgaver[k].sporsmal), Object.keys((r.fase2 && r.fase2.oppgaver) || {}).filter((k) => r.fase2.oppgaver[k].sporsmal)]) });
   if (/[?&]testmodus\b/.test(location.search)) window.EscapeRoom._samhandle = (id) => { const o = objekter.find((x) => x.id === id); if (o) samhandle(o); };
-  if (/[?&]testmodus\b/.test(location.search)) window.EscapeRoom._visFelle = (sted) => { ryddEtiketter(); byggFelle(sted); };
+  if (/[?&]testmodus\b/.test(location.search)) window.EscapeRoom._frihet = () => frihet();
+  if (/[?&]testmodus\b/.test(location.search)) window.EscapeRoom._visFelle = (sted) => { ryddEtiketter(); byggFelleScene(sted); };
   if (/[?&]testmodus\b/.test(location.search)) window.EscapeRoom._samhandlet = () => { const s = sistSamhandlet; sistSamhandlet = null; return s; };
   if (/[?&]testmodus\b/.test(location.search)) window.EscapeRoom._deler = () => ({ sti: variant().sti, poly: Array.from({ length: delerTotalt }, (_, i) => delPolygon(i)) });
   if (/[?&]testmodus\b/.test(location.search)) window.EscapeRoom._like = () => { const g = []; for (let a = 0; a < delerTotalt; a++) for (let b = a + 1; b < delerTotalt; b++) if (likeDeler(a, b)) g.push(a + '=' + b); return g; };

@@ -6,7 +6,7 @@
 <title>Ridiculous Riddles</title>
 <!--
   =====================================================================
-  ESCAPE ROOM VARIANT 2 (PUSLEROM)  ·  PUSLEMOTOR 0.4
+  ESCAPE ROOM VERSJON 2 (PUSLESPILL)  ·  PUSLEMOTOR 0.7
   ---------------------------------------------------------------------
     DEL 1  INNHOLD OG INNSTILLINGER  ← her redigerer du (rett nedenfor)
     DEL 2  Utseende
@@ -286,13 +286,14 @@ canvas.flybrikke { position: absolute; z-index: 40; pointer-events: none; transi
   .instruksknapp .tekst { display: none; }
   .tekstblokk ul.punkter li { font-size: 19px; }
 }
+#puslebord .bordklokke.lav { background: rgba(190, 30, 30, .9); animation: puls 1s infinite; }
 </style>
 </head>
 <body>
 <div id="spill"></div>
 <script type="module">
 /* =====================================================================
-   DEL 3 · SPILLMOTOR (puslemotor 0.4) – ikke endre
+   DEL 3 · SPILLMOTOR (puslemotor 0.7) – ikke endre
    ===================================================================== */
 const VERSJON_THREE = "0.187.0";
 const kilder = [
@@ -308,12 +309,16 @@ if (!THREE_LIB) {
 } else {
 window.THREE = THREE_LIB;
 /* =====================================================================
-   PUSLEROM (Variant 2) – MOTOR   ·   PUSLEMOTOR 0.4  (2026-12-16)
+   ESCAPE ROOM PUSLESPILL (Versjon 2) – PUSLEMOTOR 0.7  (2026-12-21)
    ---------------------------------------------------------------------
-   Prototype. Rom på rad med ett flervalgsspørsmål hver. Hvert svar-
-   alternativ har en puslebrikke; bare én passer. I det siste rommet
-   legges puslespillet. Avatar, gange og fullskjerm er hentet fra
-   Variant 1 (motorversjon 4.2), som ikke er endret.
+   Rom på rad med ett flervalgsspørsmål hver. Hvert svaralternativ har
+   en puslebrikke; bare én passer. I det siste rommet legges puslespillet.
+   Alt innhold ligger i et puslesett (window.PUSLESETT) i mappa "sett".
+   Se variant2/LES-MEG.md.
+   Deler som er felles for flere versjoner (rom og ting, avatar, gange,
+   mørklegging, fullskjerm, PDF …) ligger i escape-room/felles/ og settes
+   inn av bygg.py der det står «//@felles …». En endring i felles/ gjelder
+   alle versjonene som bruker delen: se felles/LES-MEG.md.
    ===================================================================== */
 (function () {
   "use strict";
@@ -324,7 +329,7 @@ window.THREE = THREE_LIB;
      --------------------------------------------------------------- */
   const TEKSTER = {
     no: {
-      start: "Start", ok: "OK", lukk: "Lukk", spillIgjen: "Spill igjen",
+      start: "Start", ok: "OK", lukk: "Lukk", spillIgjen: "Spill igjen", lagrePdf: "Lagre som PDF", pdfDato: "Dato: {dato}",
       styring: "Beveg deg med piltastene (eller W A S D). Gå bort til tavla eller en dør og klikk, eller trykk E.\nPå nettbrett: trykk på gulvet, tavla eller en dør.",
       undersok: "Klikk eller trykk E", gaInn: "Klikk eller trykk E for å gå gjennom døra",
       rom: "Rom {n} av {t}", pusleromNavn: "Puslerommet", instruksjoner: "Instruksjoner",
@@ -338,13 +343,14 @@ window.THREE = THREE_LIB;
       bordHjelp: "Dra brikkene. Klikk på en brikke for å snu den. Dra en brikke ned i sekken for å ta den med deg.",
       brikkerTeller: "{n} av {t} brikker",
       hintVent: "Prøv selv i {s} sekunder til før du kan få et hint.",
-      hintFeil: "Hint (+1 min): Brikken fra rommet med {navn} passer ikke.",
-      hintPar: "Hint (+1 min): De to blinkende brikkene passer sammen.",
+      hintFeil: "Hint ({straff}): Brikken fra rommet med {navn} passer ikke.",
+      hintPar: "Hint ({straff}): De to blinkende brikkene passer sammen.",
       hintIngen: "Det finnes ikke noe hint akkurat nå.",
       dorLast: "Døra er låst. Legg puslespillet på bordet for å åpne den.",
       ferdigPuslet: "Puslespillet er ferdig! Døra er åpen.",
       frihetTittel: "Dere slapp ut! 🎉", frihetTekst: "Gratulerer, dere fant veien ut!",
       tidBrukt: "Tid brukt: {tid}", hintBrukt: "Hint brukt: {n}",
+      tidUteTittel: "Tida er ute! ⏰", tidUteTekst: "Dere rakk ikke å legge puslespillet og komme dere ut …",
       tomtBord: "Bordet er tomt. Hent brikker i rommene.",
       fullskjerm: "Fullskjerm", avsluttFullskjerm: "Avslutt fullskjerm",
       oppsettFeil: "Feil i oppgavesettet",
@@ -352,7 +358,7 @@ window.THREE = THREE_LIB;
       navnMal: "{farge} {symbol}"
     },
     en: {
-      start: "Start", ok: "OK", lukk: "Close", spillIgjen: "Play again",
+      start: "Start", ok: "OK", lukk: "Close", spillIgjen: "Play again", lagrePdf: "Save as PDF", pdfDato: "Date: {dato}",
       styring: "Move with the arrow keys (or W A S D). Walk up to the board or a door and click, or press E.\nOn a tablet: tap the floor, the board or a door.",
       undersok: "Click or press E", gaInn: "Click or press E to go through the door",
       rom: "Room {n} of {t}", pusleromNavn: "The puzzle room", instruksjoner: "Instructions",
@@ -366,13 +372,14 @@ window.THREE = THREE_LIB;
       bordHjelp: "Drag the pieces. Click a piece to turn it. Drag a piece down into the backpack to take it with you.",
       brikkerTeller: "{n} of {t} pieces",
       hintVent: "Keep trying on your own for {s} more seconds before you can get a hint.",
-      hintFeil: "Hint (+1 min): The piece from the room with the {navn} does not fit.",
-      hintPar: "Hint (+1 min): The two flashing pieces fit together.",
+      hintFeil: "Hint ({straff}): The piece from the room with the {navn} does not fit.",
+      hintPar: "Hint ({straff}): The two flashing pieces fit together.",
       hintIngen: "There is no hint right now.",
       dorLast: "The door is locked. Finish the puzzle on the table to open it.",
       ferdigPuslet: "The puzzle is complete! The door is open.",
       frihetTittel: "You escaped! 🎉", frihetTekst: "Congratulations, you found the way out!",
       tidBrukt: "Time: {tid}", hintBrukt: "Hints used: {n}",
+      tidUteTittel: "Time is up! ⏰", tidUteTekst: "You did not finish the puzzle and get out in time …",
       tomtBord: "The table is empty. Collect pieces in the rooms.",
       fullskjerm: "Full screen", avsluttFullskjerm: "Exit full screen",
       oppsettFeil: "Error in the game file",
@@ -453,6 +460,9 @@ window.THREE = THREE_LIB;
   function sjekkOppsett(c) {
     const f = [];
     if (!c) return ["Fant ikke noe oppgavesett (window.PUSLESETT)."];
+    if (!["opp", "ned"].includes(c.klokke.retning)) f.push(`«klokke.retning» må være "opp" eller "ned" (nå: "${c.klokke.retning}").`);
+    else if (c.klokke.retning === "ned" && !(c.klokke.minutter > 0)) f.push("«klokke.minutter» må være et tall større enn 0 når klokka teller ned.");
+    if (typeof c.klokke.vis !== "boolean") f.push("«klokke.vis» må være true (vis klokka) eller false (skjul klokka).");
     if (!RUTENETT[c.brikker]) f.push("«brikker» må være 9, 12, 15, 16, 20 eller 25 (nå: " + c.brikker + ").");
     if (!Array.isArray(c.rom)) f.push("«rom» mangler.");
     else {
@@ -624,10 +634,19 @@ window.THREE = THREE_LIB;
   }
   function bland2(a, b, t) { return "#" + new THREE.Color(a).lerp(new THREE.Color(b), t).getHexString(); }
 
-  function lagAvatar() {   // fra Variant 1
+  // Avataren er felles med Versjon 1, 3, 4 og 5 (luefargen varierer litt tilfeldig ved hver start)
+  function variasjon(hex, mengde) {
+    const c = new THREE.Color(hex); const hsl = {}; c.getHSL(hsl);
+    c.setHSL(hsl.h, hsl.s, Math.min(1, Math.max(0, hsl.l + (Math.random() - 0.5) * mengde)));
+    return "#" + c.getHexString();
+  }
+  /* ---------------------------------------------------------------
+     Avatar
+     --------------------------------------------------------------- */
+  function lagAvatar() {
     const g = new THREE.Group();
     const farge = OPPSETT.avatarFarge || "#ff7a1a";
-    const type = OPPSETT.avatar || "standard";
+    const type = OPPSETT.avatar || "standard";        // standard | briller | cowboyhatt | alien
     const hud = type === "alien" ? "#8fe36b" : "#f6d2b0";
     const kropp = new THREE.Mesh(new THREE.CapsuleGeometry(0.26, 0.45, 6, 16), mat(farge));
     kropp.position.y = 0.55; g.add(kropp);
@@ -639,26 +658,29 @@ window.THREE = THREE_LIB;
         const a = syl(g, 0.012, 0.012, 0.25, "#6cc24a", s * 0.1, 1.48, 0); a.rotation.z = s * -0.35;
         kule(g, 0.04, "#ff4fd8", s * 0.15, 1.6, 0, { emissive: "#a0206f" });
       });
-    } else { kule(g, 0.04, "#111", -0.08, 1.18, 0.21); kule(g, 0.04, "#111", 0.08, 1.18, 0.21); }
+    } else {
+      kule(g, 0.04, "#111", -0.08, 1.18, 0.21);
+      kule(g, 0.04, "#111", 0.08, 1.18, 0.21);
+    }
     if (type === "briller") {
       [-1, 1].forEach((s) => { const r = new THREE.Mesh(new THREE.TorusGeometry(0.065, 0.014, 8, 20), mat("#1a1a1a")); r.position.set(s * 0.085, 1.18, 0.225); g.add(r); });
       boks(g, 0.06, 0.014, 0.014, "#1a1a1a", 0, 1.19, 0.23);
       [-1, 1].forEach((s) => boks(g, 0.014, 0.014, 0.2, "#1a1a1a", s * 0.15, 1.19, 0.13));
-      for (let i = 0; i < 5; i++) kule(g, 0.07, "#5a3a22", -0.12 + i * 0.06, 1.36 + (i % 2) * 0.03, -0.02);
-      boks(g, 0.2, 0.06, 0.02, "#ffffff", 0, 0.78, 0.26);
+      for (let i = 0; i < 5; i++) kule(g, 0.07, "#5a3a22", -0.12 + i * 0.06, 1.36 + (i % 2) * 0.03, -0.02);   // bustete hår
+      boks(g, 0.2, 0.06, 0.02, "#ffffff", 0, 0.78, 0.26);   // lommebeskytter med penner
       ["#d93a3a", "#2f6fd6"].forEach((c, i) => boks(g, 0.015, 0.1, 0.015, c, -0.04 + i * 0.06, 0.83, 0.27));
     } else if (type === "cowboyhatt") {
       syl(g, 0.38, 0.38, 0.03, "#8b5a2b", 0, 1.33, 0, 28);
       syl(g, 0.17, 0.2, 0.2, "#8b5a2b", 0, 1.44, 0, 20);
       syl(g, 0.205, 0.205, 0.04, "#3a2414", 0, 1.37, 0, 20);
-      const t = new THREE.Mesh(new THREE.ConeGeometry(0.16, 0.06, 4), mat("#c0392b")); t.position.set(0, 0.86, 0.22); t.rotation.x = Math.PI / 2; g.add(t);
-      kule(g, 0.035, "#f2c230", 0.1, 0.7, 0.25, { metalness: .8 });
+      const t = new THREE.Mesh(new THREE.ConeGeometry(0.16, 0.06, 4), mat("#c0392b")); t.position.set(0, 0.86, 0.22); t.rotation.x = Math.PI / 2; g.add(t);   // halstørkle
+      kule(g, 0.035, "#f2c230", 0.1, 0.7, 0.25, { metalness: .8 });   // sheriffstjerne
     } else if (type !== "alien") {
-      const lue = new THREE.Mesh(new THREE.SphereGeometry(0.25, 20, 10, 0, Math.PI * 2, 0, Math.PI / 2), mat(bland2(farge, "#000", 0.25)));
+      const lue = new THREE.Mesh(new THREE.SphereGeometry(0.25, 20, 10, 0, Math.PI * 2, 0, Math.PI / 2), mat(variasjon(farge, -0.25)));
       lue.position.y = 1.2; g.add(lue);
-      boks(g, 0.3, 0.04, 0.16, bland2(farge, "#000", 0.25), 0, 1.21, 0.2);
+      boks(g, 0.3, 0.04, 0.16, variasjon(farge, -0.25), 0, 1.21, 0.2);
     }
-    g.userData.kropp = kropp;
+    g.userData.kropp = kropp; g.userData.hode = hode;
     g.traverse((m) => { if (m.isMesh) m.castShadow = true; });
     return g;
   }
@@ -847,7 +869,25 @@ window.THREE = THREE_LIB;
     if (!i.length) el.sekk.appendChild(lag("div", "tom", tx("sekkTom")));
     else { const r = lag("div", "rad"); i.sort((a, b) => a.rom - b.rom).forEach((b) => { const c = brikkeIkon(b, 40); if (b.flyr) c.style.visibility = "hidden"; r.appendChild(c); }); el.sekk.appendChild(r); }
   }
-  function oppdaterKlokke() { const t = "⏱ " + formaterTid(tidBrukt); if (el.klokke.textContent !== t) el.klokke.textContent = t; if (el.bordKlokke && el.bordKlokke.textContent !== t) el.bordKlokke.textContent = t; }
+  // Klokka (puslemotor 0.7): teller opp fra 0, eller ned fra «klokke.minutter» (hint trekkes da fra). «klokke.vis: false» skjuler den.
+  const grense = () => OPPSETT.klokke.retning === "ned" ? OPPSETT.klokke.minutter * 60 : 0;
+  function oppdaterKlokke() {
+    const g = grense(), skjult = OPPSETT.klokke.vis === false;
+    const t = g ? "⏳ " + formaterTid(Math.max(0, g - tidBrukt)) : "⏱ " + formaterTid(tidBrukt);
+    const lav = !!g && g - tidBrukt < 60;
+    [el.klokke, el.bordKlokke].forEach((k) => { if (!k) return; if (k.textContent !== t) k.textContent = t; k.classList.toggle("lav", lav); k.style.display = skjult ? "none" : ""; });
+    if (g && tidBrukt >= g && tilstand !== "slutt" && tilstand !== "start") tapt("tidUteTittel", "tidUteTekst");
+  }
+  function tapt(tittel, tekst) {
+    if (tilstand === "slutt") return;
+    if (bordEl) { bordEl.remove(); bordEl = null; el.bordKlokke = null; dra = null; }
+    tilstand = "slutt";
+    const p = apnePanel("slutt mork");
+    p.appendChild(lag("h1", "", tx(tittel)));
+    p.appendChild(lag("p", "", tx(tekst)));
+    p.appendChild(lag("p", "", tx("tidBrukt", { tid: formaterTid(tidBrukt) })));
+    const rad = lag("div", "knapperad midt"); rad.appendChild(knapp(tx("spillIgjen"), "hoved", () => location.reload())); p.appendChild(rad);
+  }
   let toastTimer;
   function visToast(tekst, ms) { el.toast.textContent = tekst; el.toast.classList.add("vis"); clearTimeout(toastTimer); toastTimer = setTimeout(() => el.toast.classList.remove("vis"), ms || 2200); }
 
@@ -1121,7 +1161,7 @@ window.THREE = THREE_LIB;
     const feil = brikker.filter((b) => !b.riktig && (b.sted === "bord" || b.sted === "sekk")).sort((a, b) => (a.sted === "bord" ? 0 : 1) - (b.sted === "bord" ? 0 : 1));
     if (feil.length) {
       const b = feil[0];
-      gaHint(); bordMelding(tx("hintFeil", { navn: merkeNavn(b.rom) }), 6000);
+      gaHint(); bordMelding(tx("hintFeil", { navn: merkeNavn(b.rom), straff: hintPrisTekst() }), 6000);
       blink = { ider: [b.id], til: performance.now() + 4000 };
       return;
     }
@@ -1131,9 +1171,11 @@ window.THREE = THREE_LIB;
     for (const a of pa) for (const b of pa) if (a.id < b.id && a.gruppe !== b.gruppe && Math.abs(a.r - b.r) + Math.abs(a.c - b.c) === 1) par.push([a, b]);
     if (!par.length) { bordMelding(tx("hintIngen")); return; }
     const [a, b] = par[tilfeldig(par.length)];
-    gaHint(); bordMelding(tx("hintPar"), 5000);
+    gaHint(); bordMelding(tx("hintPar", { straff: hintPrisTekst() }), 5000);
     blink = { ider: [a.id, b.id], til: performance.now() + 4000 };
   }
+  // «+1 min» (klokka teller opp) eller «−1 min» (klokka teller ned)
+  function hintPrisTekst() { const s = OPPSETT.hint.straff; return (grense() ? "−" : "+") + (s % 60 === 0 ? s / 60 + " min" : s + " s"); }
   function gaHint() { hintBrukt++; sisteHint = puslingstid; tidBrukt += OPPSETT.hint.straff; lyd("klikk"); }
 
   /* Tegning av bordet */
@@ -1197,7 +1239,7 @@ window.THREE = THREE_LIB;
   }
 
   /* ---------------------------------------------------------------
-     Kamera, bevegelse og klikk i 3D (fra Variant 1, forenklet)
+     Kamera, bevegelse og klikk i 3D (fra Versjon 1, forenklet)
      --------------------------------------------------------------- */
   function tilpassKamera() {
     const b = window.innerWidth, h = window.innerHeight;
@@ -1385,21 +1427,111 @@ window.THREE = THREE_LIB;
     p.appendChild(lag("p", "", tx("frihetTekst")));
     p.appendChild(lag("p", "", tx("tidBrukt", { tid: formaterTid(tidBrukt) })));
     p.appendChild(lag("p", "", tx("hintBrukt", { n: hintBrukt })));
-    const rad = lag("div", "knapperad midt"); rad.appendChild(knapp(tx("spillIgjen"), "hoved", () => location.reload())); p.appendChild(rad);
+    const rad = lag("div", "knapperad midt"); rad.appendChild(knapp(tx("spillIgjen"), "hoved", () => location.reload()));
+    rad.appendChild(knapp(tx("lagrePdf"), "", () => lagrePdf(p))); p.appendChild(rad);
   }
 
-  /* Fullskjerm (fra Variant 1) */
+  /* Lagre som PDF (puslemotor 0.5): resultatboksen tegnes på et lerret og pakkes
+     i en liten PDF (A4) som lastes rett ned. Ingen eksterne biblioteker. */
+  function lagrePdf(panel) {
+    try {
+      const S = 2, B = 680, PAD = 40;
+      const datoTekst = tx("pdfDato", { dato: new Date().toLocaleDateString(({ no: "nb-NO", en: "en-GB", de: "de-DE" })[document.documentElement.lang] || "en-GB", { day: "numeric", month: "long", year: "numeric" }) });
+      const linjer = [];
+      const lerret = document.createElement("canvas"), ctx = lerret.getContext("2d");
+      const brytt = (tekst, font) => {
+        ctx.font = font; const ut = [];
+        String(tekst).split("\n").forEach((avsnitt) => {
+          let l = "";
+          avsnitt.split(" ").forEach((ord) => {
+            const prov = l ? l + " " + ord : ord;
+            if (l && ctx.measureText(prov).width > B - 2 * PAD) { ut.push(l); l = ord; } else l = prov;
+          });
+          ut.push(l);
+        });
+        return ut;
+      };
+      const leggTil = (tekst, cs, ekstra) => {
+        const str = parseFloat(cs.fontSize) || 22;
+        const font = cs.fontWeight + " " + str + "px " + cs.fontFamily;
+        const lh = cs.lineHeight === "normal" ? str * 1.25 : parseFloat(cs.lineHeight);
+        brytt(tekst, font).forEach((t) => linjer.push({ t, font, lh, farge: ekstra && ekstra.farge || cs.color }));
+        linjer.push({ luft: ekstra && ekstra.luft != null ? ekstra.luft : (parseFloat(cs.marginBottom) || 0) });
+      };
+      const pcs = getComputedStyle(panel);
+      const skrift = pcs.fontFamily;
+      if (OPPSETT.tittel) leggTil(OPPSETT.tittel, { fontSize: "18px", fontWeight: "600", fontFamily: skrift, lineHeight: "normal", color: "#6a6f80" }, { luft: 14 });
+      Array.from(panel.children).forEach((c) => {
+        if (c.classList.contains("knapperad") || !c.textContent.trim()) return;
+        leggTil(c.innerText || c.textContent, getComputedStyle(c));
+      });
+      leggTil(datoTekst, { fontSize: "18px", fontWeight: "400", fontFamily: skrift, lineHeight: "normal", color: "#6a6f80" }, { luft: 0 });
+      const H = Math.ceil(PAD * 2 + linjer.reduce((s, l) => s + (l.luft != null ? l.luft : l.lh), 0));
+      lerret.width = B * S; lerret.height = H * S;
+      ctx.scale(S, S);
+      ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, B, H);
+      ctx.fillStyle = pcs.backgroundColor || "#fffdf7";
+      ctx.strokeStyle = "#ff8a1f"; ctx.lineWidth = 4;
+      ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(2, 2, B - 4, H - 4, 18); else ctx.rect(2, 2, B - 4, H - 4);
+      ctx.fill(); ctx.stroke();
+      ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      let y = PAD;
+      linjer.forEach((l) => {
+        if (l.luft != null) { y += l.luft; return; }
+        ctx.font = l.font; ctx.fillStyle = l.farge;
+        ctx.fillText(l.t, B / 2, y + l.lh / 2); y += l.lh;
+      });
+      const b64 = lerret.toDataURL("image/jpeg", 0.92).split(",")[1];
+      const bin = atob(b64), jpg = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) jpg[i] = bin.charCodeAt(i);
+      const blob = jpegTilPdf(jpg, lerret.width, lerret.height, B, H);
+      const d = new Date(), to = (n) => String(n).padStart(2, "0");
+      const ascii = { "æ": "ae", "ø": "o", "å": "a", "Æ": "Ae", "Ø": "O", "Å": "A", "ä": "ae", "ö": "oe", "ü": "ue", "Ä": "Ae", "Ö": "Oe", "Ü": "Ue", "ß": "ss" };
+      const navn = (String(OPPSETT.tittel || "").replace(/[æøåÆØÅäöüÄÖÜß]/g, (c) => ascii[c]).normalize("NFD").replace(/[^A-Za-z0-9 ._-]+/g, "").replace(/\s+/g, " ").trim() || "Escape room") + " " + d.getFullYear() + "-" + to(d.getMonth() + 1) + "-" + to(d.getDate()) + ".pdf";
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a"); a.href = url; a.download = navn; a.style.display = "none";
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 60000);
+    } catch (e) { console.warn("Kunne ikke lage PDF", e); }
+  }
+  /* Én A4-side (595 × 842 pt) med JPEG-bildet midt på i bredden, øverst. */
+  function jpegTilPdf(jpg, pw, ph, b, h) {
+    const enc = new TextEncoder(), deler = [], pos = [];
+    let len = 0;
+    const skriv = (x) => { const u = typeof x === "string" ? enc.encode(x) : x; deler.push(u); len += u.length; };
+    const obj = (n, f) => { pos[n] = len; skriv(n + " 0 obj\n"); f(); skriv("\nendobj\n"); };
+    const sideB = 595, sideH = 842, marg = 50;
+    const dw = Math.min(sideB - 2 * marg, b * 0.75), dh = dw * h / b;
+    const x = (sideB - dw) / 2, y = sideH - marg - dh;
+    const innhold = "q " + dw.toFixed(2) + " 0 0 " + dh.toFixed(2) + " " + x.toFixed(2) + " " + y.toFixed(2) + " cm /Im0 Do Q";
+    skriv("%PDF-1.4\n");
+    obj(1, () => skriv("<< /Type /Catalog /Pages 2 0 R >>"));
+    obj(2, () => skriv("<< /Type /Pages /Kids [3 0 R] /Count 1 >>"));
+    obj(3, () => skriv("<< /Type /Page /Parent 2 0 R /MediaBox [0 0 " + sideB + " " + sideH + "] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>"));
+    obj(4, () => { skriv("<< /Type /XObject /Subtype /Image /Width " + pw + " /Height " + ph + " /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length " + jpg.length + " >>\nstream\n"); skriv(jpg); skriv("\nendstream"); });
+    obj(5, () => skriv("<< /Length " + innhold.length + " >>\nstream\n" + innhold + "\nendstream"));
+    const xref = len;
+    skriv("xref\n0 6\n0000000000 65535 f \n");
+    for (let n = 1; n <= 5; n++) skriv(String(pos[n]).padStart(10, "0") + " 00000 n \n");
+    skriv("trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n" + xref + "\n%%EOF\n");
+    return new Blob(deler, { type: "application/pdf" });
+  }
+
+  /* Fullskjerm (fra Versjon 1) */
   function settOppFullskjerm() {
     const d = document, rotEl = d.documentElement;
-    if (!(d.fullscreenEnabled || d.webkitFullscreenEnabled)) return;
+    if (OPPSETT.fullskjermknapp === false || !(d.fullscreenEnabled || d.webkitFullscreenEnabled)) return;
     const ikonPa = '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg>';
     const ikonAv = '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/></svg>';
     const b = lag("button"); b.id = "fullskjerm"; b.type = "button";
     const er = () => !!(d.fullscreenElement || d.webkitFullscreenElement);
-    const oppdater = () => { const pa = er(); b.innerHTML = pa ? ikonAv : ikonPa; b.title = pa ? tx("avsluttFullskjerm") : tx("fullskjerm"); };
+    const oppdater = () => { const pa = er(); b.innerHTML = pa ? ikonAv : ikonPa; b.title = pa ? tx("avsluttFullskjerm") : tx("fullskjerm"); b.setAttribute("aria-label", b.title); };
     b.addEventListener("click", (e) => {
       e.stopPropagation();
-      try { if (er()) (d.exitFullscreen || d.webkitExitFullscreen).call(d); else { const r = rotEl.requestFullscreen ? rotEl.requestFullscreen() : rotEl.webkitRequestFullscreen(); if (r && r.catch) r.catch(() => {}); } } catch (_) { /* nei */ }
+      try {
+        if (er()) (d.exitFullscreen || d.webkitExitFullscreen).call(d);
+        else { const r = rotEl.requestFullscreen ? rotEl.requestFullscreen() : rotEl.webkitRequestFullscreen(); if (r && r.catch) r.catch(() => {}); }
+      } catch (_) { /* nettleseren sa nei */ }
       b.blur();
     });
     ["fullscreenchange", "webkitfullscreenchange"].forEach((n) => d.addEventListener(n, () => { oppdater(); setTimeout(tilpassKamera, 60); }));
@@ -1440,9 +1572,27 @@ window.THREE = THREE_LIB;
     window.addEventListener("resize", tilpassKamera);
   }
 
+  // Like navn på like valg i alle versjonene (se felles/LES-MEG.md). De gamle navnene virker
+  // fortsatt: et nytt navn brukes bare når det gamle navnet ikke står i innholdsfila.
+  function likeNavn(cfg, kart) {
+    if (!cfg || typeof cfg !== "object") return cfg;
+    const c = Object.assign({}, cfg);
+    const hent = (o, sti) => sti.split(".").reduce((x, k) => (x && typeof x === "object") ? x[k] : undefined, o);
+    Object.keys(kart).forEach((nytt) => {
+      const verdi = hent(c, nytt), gammelt = kart[nytt];
+      if (verdi === undefined || hent(c, gammelt) !== undefined) return;
+      const deler = gammelt.split(".");
+      let o = c;
+      deler.slice(0, -1).forEach((k) => { o[k] = Object.assign({}, o[k] || {}); o = o[k]; });
+      o[deler[deler.length - 1]] = verdi;
+    });
+    return c;
+  }
   function start(cfg) {
+    cfg = likeNavn(cfg, { tilfeldig: "tilfeldigRekkefolge" });   // nye, felles navn → navnene denne motoren bruker
     const c = Object.assign({ instruksSprak: "no", blandAlternativer: true, avatar: "standard" }, cfg || {});
     c.hint = Object.assign({ forsteEtter: 60, mellom: 30, straff: 60 }, (cfg && cfg.hint) || {});
+    c.klokke = Object.assign({ retning: "opp", minutter: 30, vis: true }, (cfg && cfg.klokke) || {});
     TX = TEKSTER[c.instruksSprak] || TEKSTER.en;
     const feil = sjekkOppsett(cfg ? c : null);
     if (feil.length) { visOppsettFeil(feil); return; }
@@ -1494,7 +1644,7 @@ window.THREE = THREE_LIB;
     setTimeout(() => sb.focus(), 50);
   }
 
-  window.Puslerom = { versjon: "0.4", start };
+  window.Puslerom = { versjon: "0.7", start };
   // Kun for automatisk testing
   if (/[?&]testmodus\b/.test(location.search)) Object.assign(window.Puslerom, {
     _tilstand: () => ({ tilstand, romIndeks, lengstKommet, lost, tidBrukt, puslingstid, hintBrukt, valg: valg.slice(), sekk: brikker.filter((b) => b.sted === "sekk").map((b) => b.id), bord: paBord().map((b) => ({ id: b.id, riktig: b.riktig, gruppe: b.gruppe, x: b.x, y: b.y, rot: b.rot, r: b.r, c: b.c })) }),
@@ -1505,6 +1655,7 @@ window.THREE = THREE_LIB;
     _bordTil: (u, v) => [ox + u * skala + bordLerret.getBoundingClientRect().left, oy + v * skala + bordLerret.getBoundingClientRect().top],
     _sekkSkjerm: () => sekkPlasser().map((q) => ({ id: q.b.id, x: q.x + bordLerret.getBoundingClientRect().left, y: q.y + bordLerret.getBoundingClientRect().top })),
     _hoppTid: (s) => { puslingstid += s; },
+    _frihet: () => frihet(),
     _treff: (x, y) => { const r = bordLerret.getBoundingClientRect(); const [u, v] = tilBord(x - r.left, y - r.top); const b = treffBrikke(u, v); return b ? b.id : null; },
     _plasser: () => objekter.filter((o) => !o.pynt).map((o) => { const v = new THREE.Vector3(o.gruppe.position.x, 1.0, o.gruppe.position.z).project(kamera); return { id: o.id, sx: (v.x + 1) / 2 * innerWidth, sy: (1 - v.y) / 2 * innerHeight }; })
   });
